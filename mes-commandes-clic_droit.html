@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="Les commandes ajoutées au menu clic droit de Windows : clé du registre, commande, comment les ajouter, les retirer et les personnaliser, avec fichiers .reg complets.">
+  <title>Mes commandes du menu clic droit | Ajouter, retirer, personnaliser</title>
+
+  <style>
+
+/* CSS autonome : remplacement de Tailwind CSS */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.5;
+  color: #52606d;
+  background:
+    radial-gradient(circle at 15% 0%, rgba(6,182,212,.10), transparent 30rem),
+    radial-gradient(circle at 85% 10%, rgba(0,212,255,.08), transparent 25rem),
+    #f6f9fc;
+}
+a { color: inherit; text-decoration: inherit; }
+button, input, textarea, select { font: inherit; }
+button { margin: 0; }
+h1,h2,h3,p,ul,ol { margin-top: 0; }
+ul, ol { padding-left: 1.5rem; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+
+.mx-auto { margin-left:auto; margin-right:auto; }
+.max-w-7xl { max-width:80rem; }
+.max-w-4xl { max-width:56rem; }
+.max-w-3xl { max-width:48rem; }
+.min-w-0 { min-width:0; }
+.min-w-full { min-width:100%; }
+
+.flex { display:flex; }
+.inline-flex { display:inline-flex; }
+.grid { display:grid; }
+.hidden { display:none; }
+.block { display:block; }
+.items-center { align-items:center; }
+.items-start { align-items:flex-start; }
+.justify-between { justify-content:space-between; }
+.justify-center { justify-content:center; }
+.flex-wrap { flex-wrap:wrap; }
+.flex-col { flex-direction:column; }
+.gap-2 { gap:.5rem; }
+.gap-3 { gap:.75rem; }
+.gap-4 { gap:1rem; }
+.gap-5 { gap:1.25rem; }
+.gap-6 { gap:1.5rem; }
+.gap-10 { gap:2.5rem; }
+
+.grid-cols-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.grid-cols-3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+
+.space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top:.75rem; }
+.space-y-5 > :not([hidden]) ~ :not([hidden]) { margin-top:1.25rem; }
+.space-y-14 > :not([hidden]) ~ :not([hidden]) { margin-top:3.5rem; }
+
+.mt-2 { margin-top:.5rem; }
+.mt-3 { margin-top:.75rem; }
+.mt-4 { margin-top:1rem; }
+.mt-5 { margin-top:1.25rem; }
+.mt-7 { margin-top:1.75rem; }
+.mt-9 { margin-top:2.25rem; }
+.mb-3 { margin-bottom:.75rem; }
+.mb-6 { margin-bottom:1.5rem; }
+
+.p-3 { padding:.75rem; }
+.p-4 { padding:1rem; }
+.p-5 { padding:1.25rem; }
+.p-6 { padding:1.5rem; }
+.p-8 { padding:2rem; }
+.px-2 { padding-left:.5rem; padding-right:.5rem; }
+.px-3 { padding-left:.75rem; padding-right:.75rem; }
+.px-4 { padding-left:1rem; padding-right:1rem; }
+.px-5 { padding-left:1.25rem; padding-right:1.25rem; }
+.px-6 { padding-left:1.5rem; padding-right:1.5rem; }
+.py-2 { padding-top:.5rem; padding-bottom:.5rem; }
+.py-3 { padding-top:.75rem; padding-bottom:.75rem; }
+.py-4 { padding-top:1rem; padding-bottom:1rem; }
+.py-10 { padding-top:2.5rem; padding-bottom:2.5rem; }
+.py-12 { padding-top:3rem; padding-bottom:3rem; }
+.py-20 { padding-top:5rem; padding-bottom:5rem; }
+
+.w-9 { width:2.25rem; }
+.h-9 { height:2.25rem; }
+
+.text-left { text-align:left; }
+.text-center { text-align:center; }
+.text-white { color:#fff; }
+.text-ink { color:#0a2540; }
+.text-slate-300 { color:#cbd5e1; }
+.text-slate-400 { color:#94a3b8; }
+.text-slate-500 { color:#64748b; }
+.text-slate-700 { color:#52606d; }
+.text-cyan-700 { color:#0e7490; }
+.text-red-800 { color:#991b1b; }
+.text-amber-900 { color:#78350f; }
+.text-cyanx { color:#00d4ff; }
+.text-cyan { color:#06b6d4; }
+
+.text-xs { font-size:.75rem; line-height:1rem; }
+.text-sm { font-size:.875rem; line-height:1.25rem; }
+.text-lg { font-size:1.125rem; line-height:1.75rem; }
+.text-xl { font-size:1.25rem; line-height:1.75rem; }
+.text-3xl { font-size:1.875rem; line-height:2.25rem; }
+.text-5xl { font-size:3rem; line-height:1; }
+
+.font-bold { font-weight:700; }
+.font-semibold { font-weight:600; }
+.font-black { font-weight:900; }
+.uppercase { text-transform:uppercase; }
+.tracking-tight { letter-spacing:-.025em; }
+.tracking-wider { letter-spacing:.05em; }
+.tracking-widest { letter-spacing:.1em; }
+.leading-6 { line-height:1.5rem; }
+.leading-7 { line-height:1.75rem; }
+.leading-8 { line-height:2rem; }
+
+.rounded-lg { border-radius:.5rem; }
+.rounded-xl { border-radius:.75rem; }
+.rounded-2xl { border-radius:1rem; }
+.rounded-3xl { border-radius:1.5rem; }
+.rounded-full { border-radius:9999px; }
+
+.border { border-width:1px; border-style:solid; }
+.border-b { border-bottom-width:1px; border-bottom-style:solid; }
+.border-t { border-top-width:1px; border-top-style:solid; }
+.border-slate-200 { border-color:#e2e8f0; }
+.border-slate-200\/70 { border-color:rgba(226,232,240,.7); }
+.border-cyan-100 { border-color:#cffafe; }
+.border-amber-200 { border-color:#fde68a; }
+.bg-white { background-color:#fff; }
+.bg-white\/85 { background-color:rgba(255,255,255,.85); }
+.bg-cyan-50 { background-color:#ecfeff; }
+.bg-slate-50 { background-color:#f8fafc; }
+.bg-red-50 { background-color:#fef2f2; }
+.bg-amber-50 { background-color:#fffbeb; }
+.bg-ink { background-color:#0a2540; }
+.bg-cyan { background-color:#06b6d4; }
+
+.shadow-sm { box-shadow:0 1px 2px 0 rgba(0,0,0,.05); }
+.shadow-glow { box-shadow:0 20px 60px rgba(6,182,212,.20); }
+.overflow-hidden { overflow:hidden; }
+.overflow-x-auto { overflow-x:auto; }
+.sticky { position:sticky; }
+.top-24 { top:6rem; }
+.top-0 { top:0; }
+.z-50 { z-index:50; }
+.backdrop-blur-xl { backdrop-filter:blur(24px); }
+.backdrop-blur-xl { -webkit-backdrop-filter:blur(24px); }
+
+.place-items-center { place-items:center; }
+.opacity-90:hover { opacity:.9; }
+.hover\:text-cyan:hover { color:#06b6d4; }
+.hover\:border-cyan:hover { border-color:#06b6d4; }
+
+.divide-y > :not([hidden]) ~ :not([hidden]) { border-top-width:1px; border-top-style:solid; }
+.divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color:#f1f5f9; }
+
+header.sticky { position:sticky; }
+table { border-collapse:collapse; }
+
+.grid-bg {
+  background-image:
+    linear-gradient(rgba(6,182,212,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(6,182,212,.045) 1px, transparent 1px);
+  background-size:36px 36px;
+}
+.glass {
+  background:rgba(255,255,255,.78);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  border:1px solid rgba(6,182,212,.10);
+}
+.c-card {
+  border:1px solid #e6ebf1;
+  background:#fff;
+  border-radius:20px;
+  overflow:hidden;
+  box-shadow:0 8px 30px rgba(50,50,93,.06);
+  transition:transform .2s ease, box-shadow .2s ease;
+}
+.c-card:hover {
+  transform:translateY(-2px);
+  box-shadow:0 16px 45px rgba(50,50,93,.10);
+}
+.code {
+  background:#0a2540;
+  color:#cffafe;
+  border-radius:14px;
+  padding:1rem;
+  font-size:.84rem;
+  line-height:1.65;
+  overflow-x:auto;
+}
+.constant {
+  font-family: 'Courier New', Courier, monospace;
+  background: #ecfeff;
+  color: #0e7490;
+  border-radius: 8px;
+  padding: .15rem .45rem;
+  font-size: .88rem;
+  font-weight: 700;
+}
+.tag {
+  display:inline-flex;
+  align-items:center;
+  gap:.35rem;
+  padding:.28rem .65rem;
+  border-radius:999px;
+  font-size:.72rem;
+  font-weight:700;
+  background:#ecfeff;
+  color:#0e7490;
+}
+.sidebar-link {
+  display:block;
+  padding:.55rem .7rem;
+  border-radius:.6rem;
+  color:#52606d;
+  font-size:.9rem;
+}
+.sidebar-link:hover { background:#ecfeff; color:#0e7490; }
+.sidebar-link.active { background:#ecfeff; color:#0e7490; font-weight:700; }
+.step-num {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:2.25rem;
+  height:2.25rem;
+  min-width:2.25rem;
+  border-radius:9999px;
+  background:#06b6d4;
+  color:#fff;
+  font-weight:900;
+  font-size:.95rem;
+}
+.flow {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:.6rem;
+}
+.flow-box {
+  padding:.55rem .9rem;
+  border-radius:.75rem;
+  background:#ecfeff;
+  color:#0e7490;
+  font-weight:700;
+  font-size:.85rem;
+  border:1px solid #cffafe;
+}
+.flow-arrow { color:#06b6d4; font-weight:900; }
+
+body.dark {
+  background:
+    radial-gradient(circle at 15% 0%, rgba(6,182,212,.12), transparent 30rem),
+    radial-gradient(circle at 85% 10%, rgba(0,212,255,.08), transparent 25rem),
+    #020617 !important;
+  color:#e2e8f0 !important;
+}
+body.dark .bg-white,
+body.dark .bg-white\/85 { background-color:#0f172a !important; }
+body.dark .bg-cyan-50 { background-color:#083344 !important; }
+body.dark .bg-slate-50 { background-color:#1e293b !important; }
+body.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color:#334155 !important; }
+body.dark .text-slate-400,
+body.dark .text-slate-500 { color:#94a3b8 !important; }
+body.dark .bg-red-50 { background-color:#450a0a !important; }
+body.dark .text-red-800 { color:#fecaca !important; }
+body.dark .bg-amber-50 { background-color:#451a03 !important; }
+body.dark .text-amber-900 { color:#fde68a !important; }
+body.dark .text-ink { color:#f8fafc !important; }
+body.dark .text-slate-700 { color:#cbd5e1 !important; }
+body.dark .text-slate-300 { color:#cbd5e1 !important; }
+body.dark .text-cyan-700 { color:#67e8f9 !important; }
+body.dark .constant { background:#083344 !important; color:#67e8f9 !important; }
+body.dark .flow-box { background:#083344 !important; color:#67e8f9 !important; border-color:#164e63 !important; }
+body.dark .border-slate-200,
+body.dark .border-slate-200\/70 { border-color:#334155 !important; }
+body.dark .border-cyan-100 { border-color:#164e63 !important; }
+body.dark .c-card {
+  background:#0f172a !important;
+  border-color:#334155 !important;
+  box-shadow:0 8px 30px rgba(0,0,0,.25);
+}
+body.dark .sidebar-link { color:#cbd5e1 !important; }
+body.dark .sidebar-link:hover { background:#1e293b !important; color:#a5f3fc !important; }
+body.dark .sidebar-link.active { background:#164e63 !important; color:#a5f3fc !important; }
+body.dark .grid-bg {
+  background-image:
+    linear-gradient(rgba(6,182,212,.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(6,182,212,.08) 1px, transparent 1px);
+}
+body.dark .glass {
+  background:rgba(15,23,42,.82) !important;
+  border-color:rgba(148,163,184,.18) !important;
+}
+body.dark footer {
+  background-color:#020617 !important;
+  border-color:#334155 !important;
+}
+body.dark button { background-color:#0f172a !important; border-color:#475569 !important; color:#e2e8f0 !important; }
+body.dark button:hover { background-color:#1e293b !important; border-color:#22d3ee !important; color:#a5f3fc !important; }
+
+@media (min-width:768px) {
+  .md\:flex { display:flex; }
+  .md\:grid-cols-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .md\:grid-cols-3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .md\:text-xl { font-size:1.25rem; line-height:1.75rem; }
+  .md\:text-7xl { font-size:4.5rem; line-height:1; }
+  .md\:py-28 { padding-top:7rem; padding-bottom:7rem; }
+  .md\:p-12 { padding:3rem; }
+}
+/* À partir de 1080px, le sommaire latéral remplace les liens de la barre de navigation */
+@media (min-width:1080px) {
+  .nav-links { display:none !important; }
+}
+
+@media (min-width:1024px) {
+  .lg\:block { display:block; }
+  .lg\:grid-cols-\[240px_minmax\(0\2c 1fr\)\] {
+    grid-template-columns:240px minmax(0,1fr);
+  }
+}
+
+  
+/* Coloration du code C */
+.code .kw { color:#67e8f9; font-weight:700; }
+.code .str { color:#fde68a; }
+.code .hd { color:#fde68a; }
+.code .cm { color:#93a4b7; font-style:italic; }
+.code .num { color:#fdba74; }
+.code .pp { color:#c4b5fd; }
+details > summary { cursor:pointer; font-weight:900; font-size:1.1rem; color:#0a2540; }
+body.dark details > summary { color:#f8fafc; }
+.copy-btn {
+  padding:.45rem .8rem;
+  border-radius:.6rem;
+  border:1px solid #e2e8f0;
+  background:#fff;
+  font-size:.8rem;
+  font-weight:700;
+  cursor:pointer;
+}
+.copy-btn:hover { border-color:#06b6d4; color:#0e7490; }
+</style>
+</head>
+
+<body class="text-slate-700">
+
+  <header class="sticky top-0 z-50 border-b border-slate-200/70 bg-white/85 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
+      <a href="#" class="flex items-center gap-3 font-black text-ink">
+        <span class="grid h-9 w-9 place-items-center rounded-xl bg-cyan text-white shadow-glow">⌘</span>
+        <span>Mes commandes clic droit</span>
+      </a>
+      <nav class="nav-links hidden gap-6 text-sm font-semibold md:flex">
+        <a href="#apercu" class="hover:text-cyan">Vue d'ensemble</a>
+        <a href="#tree" class="hover:text-cyan">Les commandes</a>
+        <a href="#perso" class="hover:text-cyan">Personnaliser</a>
+        <a href="#complets" class="hover:text-cyan">Fichiers .reg</a>
+      </nav>
+      <button onclick="toggleTheme()"
+        class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold hover:border-cyan hover:text-cyan">Mode
+        nuit</button>
+    </div>
+  </header>
+
+  <section class="grid-bg overflow-hidden">
+    <div class="mx-auto max-w-7xl px-5 py-20 md:py-28">
+      <div class="max-w-4xl">
+        <div
+          class="mb-6 inline-flex items-center gap-2 rounded-full border border-cyan-100 bg-cyan-50 px-4 py-2 text-sm font-bold text-cyan-700">
+          Référence · Windows &amp; registre
+        </div>
+        <h1 class="max-w-4xl text-5xl font-black tracking-tight text-ink md:text-7xl">
+          Mes commandes du <span class="text-cyan-700">menu clic droit</span> Windows.
+        </h1>
+        <p class="mt-7 max-w-3xl text-lg leading-8 md:text-xl">
+          Toutes les entrées ajoutées au clic droit, relevées dans le registre : pour chacune, sa clé, sa commande
+          et les gestes pour l'ajouter, la retirer ou la modifier. Les fichiers <code>.reg</code> complets sont en
+          fin de page.
+        </p>
+        <div class="mt-9 flex flex-wrap gap-3">
+          <a href="#apercu"
+            class="rounded-xl bg-cyan px-6 py-3 font-bold text-white shadow-glow hover:opacity-90">Voir les commandes</a>
+          <a href="#complets"
+            class="rounded-xl border border-slate-200 bg-white px-6 py-3 font-bold text-ink hover:border-cyan">Fichiers
+            .reg</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="mx-auto max-w-7xl px-5 py-12">
+    <div class="grid gap-10 lg:grid-cols-[240px_minmax(0,1fr)]">
+
+      <aside class="hidden lg:block">
+        <div class="sticky top-24 glass rounded-2xl p-4 shadow-sm">
+          <p class="mb-3 px-2 text-xs font-black uppercase tracking-widest text-slate-400">Sommaire</p>
+          <a class="sidebar-link" href="#apercu">01. Vue d'ensemble</a>
+          <a class="sidebar-link" href="#lire">02. Lire une entrée</a>
+          <a class="sidebar-link" href="#tree">03. Afficher l'arborescence</a>
+          <a class="sidebar-link" href="#android">04. Android Studio</a>
+          <a class="sidebar-link" href="#vscode">05. Ouvrir dans VS Code</a>
+          <a class="sidebar-link" href="#chemin">06. Copier le chemin</a>
+          <a class="sidebar-link" href="#ajouter">07. Ajouter</a>
+          <a class="sidebar-link" href="#retirer">08. Retirer</a>
+          <a class="sidebar-link" href="#perso">09. Personnaliser</a>
+          <a class="sidebar-link" href="#autres">10. Les autres entrées</a>
+          <a class="sidebar-link" href="#complets">11. Fichiers .reg complets</a>
+        </div>
+      </aside>
+
+      <div class="min-w-0 space-y-14">
+
+<section id="apercu"><div class="mb-6"><span class="tag">01 · Vue d'ensemble</span><h2 class="mt-4 text-3xl font-black text-ink">Les commandes ajoutées au menu clic droit</h2><p class="mt-3 leading-7">Cette page recense les entrées <strong>créées à la main</strong> dans le registre de Windows (relevé de <span class="constant">Directory\shell</span>, <span class="constant">Directory\Background\shell</span> et <span class="constant">*\shell</span>). Pour chacune : sa clé, sa commande, comment l'ajouter, la retirer et la modifier.</p></div><div class="space-y-5"><div class="grid gap-5 md:grid-cols-2"><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Ce qui apparaît dans le menu</h3><div class="mt-4 code"><pre>Clic droit SUR un dossier :
+    Afficher l'arborescence (tree)
+    Ouvrir avec Android Studio
+    Ouvrir dans VS Code
+
+Clic droit DANS LE VIDE d'un dossier :
+    Ouvrir dans VS Code
+
+Clic droit SUR un fichier :
+    Copier le chemin complet</pre></div></article><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Résumé</h3><div class="mt-4 overflow-x-auto rounded-xl border border-slate-200"><table class="min-w-full text-left text-sm"><thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500"><tr><th class="px-4 py-3">Entrée</th><th class="px-4 py-3">Où</th><th class="px-4 py-3">Clé</th></tr></thead><tbody class="divide-y divide-slate-100"><tr><td class="px-4 py-3"><strong>Afficher l'arborescence (tree)</strong></td><td class="px-4 py-3">Sur un dossier</td><td class="px-4 py-3"><span class="constant">Directory\shell</span></td></tr><tr><td class="px-4 py-3"><strong>Ouvrir avec Android Studio</strong></td><td class="px-4 py-3">Sur un dossier</td><td class="px-4 py-3"><span class="constant">Directory\shell</span></td></tr><tr><td class="px-4 py-3"><strong>Ouvrir dans VS Code</strong></td><td class="px-4 py-3">Sur un dossier + dans le vide</td><td class="px-4 py-3"><span class="constant">Directory\shell</span> et <span class="constant">Directory\Background\shell</span></td></tr><tr><td class="px-4 py-3"><strong>Copier le chemin complet</strong></td><td class="px-4 py-3">Sur un fichier</td><td class="px-4 py-3"><span class="constant">*\shell</span></td></tr></tbody></table></div></article></div><div class="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-6 text-amber-900"><strong>À vérifier :</strong> la commande d'<strong>Android Studio</strong> pointe vers le dossier <span class="constant">Android Studio1</span> alors que son icône pointe vers <span class="constant">Android Studio</span>. Voir la section 04.</div></div></section>
+
+<section id="lire"><div class="mb-6"><span class="tag">02 · Le principe</span><h2 class="mt-4 text-3xl font-black text-ink">Lire une entrée du registre</h2><p class="mt-3 leading-7">Toutes les entrées ont la même forme : une clé dans <span class="constant">shell</span> pour l'entrée, et une sous-clé <span class="constant">command</span> pour ce qui s'exécute. Le détail du fonctionnement est dans le <a href="registre-windows.html" style="text-decoration:underline;">guide Personnaliser le menu clic droit</a>.</p></div><div class="space-y-5"><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Exemple avec « Ouvrir dans VS Code »</h3><div class="mt-4 code"><pre>HKEY_CLASSES_ROOT
+└── Directory
+    └── shell
+        └── Ouvrir dans VS Code                  &lt;- clé de l'entrée
+            ├── (Par défaut) = Ouvrir dans VS Code        &lt;- texte du menu
+            ├── Icon         = code.exe                   &lt;- icône
+            └── command
+                └── (Par défaut) = cmd.exe /k cd /d "%1" &amp;&amp; code .   &lt;- commande lancée</pre></div></article><div class="grid gap-5 md:grid-cols-2"><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Où se trouve chaque entrée</h3><div class="mt-4 overflow-x-auto rounded-xl border border-slate-200"><table class="min-w-full text-left text-sm"><thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500"><tr><th class="px-4 py-3">Où tu cliques</th><th class="px-4 py-3">Clé</th><th class="px-4 py-3">Variable</th></tr></thead><tbody class="divide-y divide-slate-100"><tr><td class="px-4 py-3">Sur un <strong>dossier</strong></td><td class="px-4 py-3"><span class="constant">Directory\shell</span></td><td class="px-4 py-3"><span class="constant">%1</span> (ou <span class="constant">%V</span>)</td></tr><tr><td class="px-4 py-3">Dans le <strong>vide</strong> d'un dossier</td><td class="px-4 py-3"><span class="constant">Directory\Background\shell</span></td><td class="px-4 py-3"><span class="constant">%V</span></td></tr><tr><td class="px-4 py-3">Sur un <strong>fichier</strong></td><td class="px-4 py-3"><span class="constant">*\shell</span></td><td class="px-4 py-3"><span class="constant">%1</span></td></tr></tbody></table></div></article><article class="c-card p-6"><h3 class="text-xl font-black text-ink"><span class="constant">%1</span> et <span class="constant">%V</span></h3><ul class="mt-4 space-y-3 text-sm leading-6"><li><span class="constant">%1</span> : le chemin de l'élément sur lequel tu cliques.</li><li><span class="constant">%V</span> : le dossier courant. C'est la seule variable utilisable dans le vide d'un dossier.</li><li>Mets-les entre guillemets quand le chemin peut contenir des espaces : <span class="constant">"%1"</span>.</li></ul></article></div></div></section>
+
+<section id="tree"><div class="mb-6"><span class="tag">03 · Commande 1</span><h2 class="mt-4 text-3xl font-black text-ink">Afficher l'arborescence (tree)</h2><p class="mt-3 leading-7">Ouvre une fenêtre d'invite de commandes dans le dossier cliqué et y affiche tous ses sous-dossiers et fichiers.</p></div><div class="space-y-5"><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Fiche</h3><div class="mt-4 overflow-x-auto rounded-xl border border-slate-200"><table class="min-w-full text-left text-sm"><thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500"><tr><th class="px-4 py-3">Réglage</th><th class="px-4 py-3">Valeur</th></tr></thead><tbody class="divide-y divide-slate-100"><tr><td class="px-4 py-3">Où</td><td class="px-4 py-3">Sur un dossier</td></tr><tr><td class="px-4 py-3">Clé</td><td class="px-4 py-3"><span class="constant">HKEY_CLASSES_ROOT\Directory\shell\Afficher l'arborescence</span></td></tr><tr><td class="px-4 py-3">Texte affiché</td><td class="px-4 py-3"><span class="constant">Afficher l'arborescence (tree)</span></td></tr><tr><td class="px-4 py-3">Icône</td><td class="px-4 py-3"><span class="constant">cmd.exe</span></td></tr><tr><td class="px-4 py-3">Commande</td><td class="px-4 py-3"><span class="constant">cmd.exe /k cd /d "%V" &amp;&amp; tree /a /f</span></td></tr></tbody></table></div><h4 class="mt-6 text-base font-black text-ink">Ce que fait la commande</h4><ul class="mt-4 space-y-3 text-sm leading-6"><li><span class="constant">cmd.exe /k</span> : ouvre une invite de commandes et la <strong>laisse ouverte</strong> pour lire le résultat.</li><li><span class="constant">cd /d "%V"</span> : va dans le dossier cliqué. <span class="constant">/d</span> change aussi de lecteur si besoin.</li><li><span class="constant">&amp;&amp;</span> : enchaîne : la commande suivante ne se lance que si la précédente a réussi.</li><li><span class="constant">tree /a /f</span> : affiche l'arborescence, avec les fichiers (<span class="constant">/f</span>) et en caractères ASCII (<span class="constant">/a</span>).</li></ul><p class="mt-4 rounded-lg bg-slate-50 p-3 text-sm leading-6">Pas d'entrée « dans le vide d'un dossier » : pour en ajouter une, duplique la clé sous <span class="constant">Directory\Background\shell</span>. La commande utilise déjà <span class="constant">%V</span>, elle fonctionne telle quelle.</p><p class="mt-4 rounded-lg bg-slate-50 p-3 text-sm leading-6">Sur un dossier très volumineux (par exemple <span class="constant">node_modules</span>), appuie sur <span class="constant">Ctrl + C</span> pour arrêter l'affichage.</p></article><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Ajouter</h3><div class="mt-4 code"><pre>Windows Registry Editor Version 5.00
+
+<span class="kw">[HKEY_CLASSES_ROOT\Directory\shell\Afficher l'arborescence]</span>
+@=<span class="str">"Afficher l'arborescence (tree)"</span>
+<span class="str">"Icon"</span>=<span class="str">"cmd.exe"</span>
+
+<span class="kw">[HKEY_CLASSES_ROOT\Directory\shell\Afficher l'arborescence\command]</span>
+@=<span class="str">"cmd.exe /k cd /d \"%V\" &amp;&amp; tree /a /f"</span></pre></div><p class="mt-3 text-sm leading-6">Enregistre ce texte dans un fichier <span class="constant">.reg</span> et double-clique dessus.</p></article><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Retirer</h3><div class="mt-4 code"><pre>reg delete "HKEY_CLASSES_ROOT\Directory\shell\Afficher l'arborescence" /f</pre></div><p class="mt-3 text-sm leading-6">À lancer dans un <strong>cmd ouvert en administrateur</strong>. Supprime la clé et sa sous-clé <span class="constant">command</span>.</p></article></div></section>
+
+<section id="android"><div class="mb-6"><span class="tag">04 · Commande 2</span><h2 class="mt-4 text-3xl font-black text-ink">Ouvrir avec Android Studio</h2><p class="mt-3 leading-7">Ouvre le dossier cliqué comme projet dans Android Studio.</p></div><div class="space-y-5"><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Fiche</h3><div class="mt-4 overflow-x-auto rounded-xl border border-slate-200"><table class="min-w-full text-left text-sm"><thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500"><tr><th class="px-4 py-3">Réglage</th><th class="px-4 py-3">Valeur</th></tr></thead><tbody class="divide-y divide-slate-100"><tr><td class="px-4 py-3">Où</td><td class="px-4 py-3">Sur un dossier</td></tr><tr><td class="px-4 py-3">Clé</td><td class="px-4 py-3"><span class="constant">HKEY_CLASSES_ROOT\Directory\shell\AndroidStudio</span></td></tr><tr><td class="px-4 py-3">Texte affiché</td><td class="px-4 py-3"><span class="constant">Ouvrir avec Android Studio</span></td></tr><tr><td class="px-4 py-3">Icône</td><td class="px-4 py-3"><span class="constant">C:\Program Files\Android\Android Studio\bin\studio64.exe</span></td></tr><tr><td class="px-4 py-3">Commande</td><td class="px-4 py-3"><span class="constant">"C:\Program Files\Android\Android Studio1\bin\studio64.exe" "%1"</span></td></tr></tbody></table></div><h4 class="mt-6 text-base font-black text-ink">Ce que fait la commande</h4><ul class="mt-4 space-y-3 text-sm leading-6"><li>Lance <span class="constant">studio64.exe</span> avec le dossier cliqué (<span class="constant">"%1"</span>) en paramètre.</li><li>Les guillemets autour du programme et de <span class="constant">%1</span> évitent que les espaces de <span class="constant">Program Files</span> ou du nom du dossier coupent la commande.</li></ul><div class="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-6 text-amber-900"><strong>Incohérence dans ton relevé :</strong> l'icône pointe vers <span class="constant">...\Android Studio\bin\studio64.exe</span> et la commande vers <span class="constant">...\Android Studio1\bin\studio64.exe</span>. Regarde dans <span class="constant">C:\Program Files\Android</span> quel dossier existe vraiment. Si c'est <span class="constant">Android Studio1</span>, seule l'icône est à corriger (elle sera vide). Si c'est <span class="constant">Android Studio</span>, c'est la commande qui est fausse et le clic ne fera rien.</div><p class="mt-3 text-sm leading-6">Pour corriger la commande, si le bon dossier est <span class="constant">Android Studio</span> (cmd en administrateur) :</p><div class="mt-4 code"><pre>reg add "HKEY_CLASSES_ROOT\Directory\shell\AndroidStudio\command" /ve /d "\"C:\Program Files\Android\Android Studio\bin\studio64.exe\" \"%1\"" /f</pre></div></article><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Ajouter</h3><div class="mt-4 code"><pre>Windows Registry Editor Version 5.00
+
+<span class="kw">[HKEY_CLASSES_ROOT\Directory\shell\AndroidStudio]</span>
+@=<span class="str">"Ouvrir avec Android Studio"</span>
+<span class="str">"Icon"</span>=<span class="str">"C:\\Program Files\\Android\\Android Studio\\bin\\studio64.exe"</span>
+
+<span class="kw">[HKEY_CLASSES_ROOT\Directory\shell\AndroidStudio\command]</span>
+@=<span class="str">"\"C:\\Program Files\\Android\\Android Studio1\\bin\\studio64.exe\" \"%1\""</span></pre></div><p class="mt-3 text-sm leading-6">Ce fichier reproduit ton relevé <strong>tel quel</strong>, y compris <span class="constant">Android Studio1</span> dans la commande. Corrige-le avant de l'utiliser si besoin.</p></article><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Retirer</h3><div class="mt-4 code"><pre>reg delete "HKEY_CLASSES_ROOT\Directory\shell\AndroidStudio" /f</pre></div></article></div></section>
+
+<section id="vscode"><div class="mb-6"><span class="tag">05 · Commande 3</span><h2 class="mt-4 text-3xl font-black text-ink">Ouvrir dans VS Code</h2><p class="mt-3 leading-7">Ouvre le dossier dans Visual Studio Code. Deux clés : une pour le clic sur un dossier, une pour le clic dans le vide d'un dossier.</p></div><div class="space-y-5"><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Fiche</h3><div class="mt-4 overflow-x-auto rounded-xl border border-slate-200"><table class="min-w-full text-left text-sm"><thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500"><tr><th class="px-4 py-3">Réglage</th><th class="px-4 py-3">Sur un dossier</th><th class="px-4 py-3">Dans le vide d'un dossier</th></tr></thead><tbody class="divide-y divide-slate-100"><tr><td class="px-4 py-3">Clé</td><td class="px-4 py-3"><span class="constant">Directory\shell\Ouvrir dans VS Code</span></td><td class="px-4 py-3"><span class="constant">Directory\Background\shell\Ouvrir dans VS Code</span></td></tr><tr><td class="px-4 py-3">Texte affiché</td><td class="px-4 py-3"><span class="constant">Ouvrir dans VS Code</span></td><td class="px-4 py-3"><span class="constant">Ouvrir dans VS Code</span></td></tr><tr><td class="px-4 py-3">Icône</td><td class="px-4 py-3"><span class="constant">code.exe</span></td><td class="px-4 py-3"><span class="constant">code.exe</span></td></tr><tr><td class="px-4 py-3">Commande</td><td class="px-4 py-3"><span class="constant">cmd.exe /k cd /d "%1" &amp;&amp; code .</span></td><td class="px-4 py-3"><span class="constant">cmd.exe /k code .</span></td></tr></tbody></table></div><h4 class="mt-6 text-base font-black text-ink">Ce que fait la commande</h4><ul class="mt-4 space-y-3 text-sm leading-6"><li><span class="constant">code .</span> : lance VS Code sur le <strong>dossier courant</strong> (<span class="constant">.</span> désigne le dossier courant). La commande <span class="constant">code</span> doit être dans le <span class="constant">PATH</span> : l'installeur de VS Code l'ajoute.</li><li><span class="constant">cd /d "%1"</span> : se place d'abord dans le dossier cliqué. La version « dans le vide » n'a pas de <span class="constant">cd</span> : elle suppose que l'Explorateur lance la commande depuis le dossier ouvert.</li><li><span class="constant">cmd.exe /k</span> : garde l'invite de commandes ouverte.</li></ul><div class="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-6 text-amber-900"><strong>Deux détails :</strong> avec <span class="constant">/k</span>, une fenêtre noire reste ouverte derrière VS Code. Avec <span class="constant">/c</span> à la place, elle devrait se fermer toute seule. Et si VS Code s'ouvre sur le mauvais dossier depuis le vide d'un dossier, utilise <span class="constant">cmd.exe /k cd /d "%V" &amp;&amp; code .</span>.</div></article><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Ajouter</h3><div class="mt-4 code"><pre>Windows Registry Editor Version 5.00
+
+<span class="cm">; Clic droit SUR un dossier</span>
+<span class="kw">[HKEY_CLASSES_ROOT\Directory\shell\Ouvrir dans VS Code]</span>
+@=<span class="str">"Ouvrir dans VS Code"</span>
+<span class="str">"Icon"</span>=<span class="str">"code.exe"</span>
+
+<span class="kw">[HKEY_CLASSES_ROOT\Directory\shell\Ouvrir dans VS Code\command]</span>
+@=<span class="str">"cmd.exe /k cd /d \"%1\" &amp;&amp; code ."</span>
+
+<span class="cm">; Clic droit DANS LE VIDE d'un dossier</span>
+<span class="kw">[HKEY_CLASSES_ROOT\Directory\Background\shell\Ouvrir dans VS Code]</span>
+@=<span class="str">"Ouvrir dans VS Code"</span>
+<span class="str">"Icon"</span>=<span class="str">"code.exe"</span>
+
+<span class="kw">[HKEY_CLASSES_ROOT\Directory\Background\shell\Ouvrir dans VS Code\command]</span>
+@=<span class="str">"cmd.exe /k code ."</span></pre></div></article><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Retirer</h3><div class="mt-4 code"><pre>reg delete "HKEY_CLASSES_ROOT\Directory\shell\Ouvrir dans VS Code" /f
+reg delete "HKEY_CLASSES_ROOT\Directory\Background\shell\Ouvrir dans VS Code" /f</pre></div><p class="mt-3 text-sm leading-6">Deux clés, donc deux commandes.</p></article></div></section>
+
+<section id="chemin"><div class="mb-6"><span class="tag">06 · Commande 4</span><h2 class="mt-4 text-3xl font-black text-ink">Copier le chemin complet</h2><p class="mt-3 leading-7">Met dans le presse-papiers le chemin complet du fichier cliqué.</p></div><div class="space-y-5"><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Fiche</h3><div class="mt-4 overflow-x-auto rounded-xl border border-slate-200"><table class="min-w-full text-left text-sm"><thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500"><tr><th class="px-4 py-3">Réglage</th><th class="px-4 py-3">Valeur</th></tr></thead><tbody class="divide-y divide-slate-100"><tr><td class="px-4 py-3">Où</td><td class="px-4 py-3">Sur un <strong>fichier</strong> (clé <span class="constant">*</span>)</td></tr><tr><td class="px-4 py-3">Clé</td><td class="px-4 py-3"><span class="constant">HKEY_CLASSES_ROOT\*\shell\Copier le chemin complet</span></td></tr><tr><td class="px-4 py-3">Texte affiché</td><td class="px-4 py-3"><span class="constant">Copier le chemin complet</span></td></tr><tr><td class="px-4 py-3">Icône</td><td class="px-4 py-3"><span class="constant">imageres.dll,5302</span></td></tr><tr><td class="px-4 py-3">Commande</td><td class="px-4 py-3"><span class="constant">cmd.exe /c echo %1 | clip</span></td></tr></tbody></table></div><h4 class="mt-6 text-base font-black text-ink">Ce que fait la commande</h4><ul class="mt-4 space-y-3 text-sm leading-6"><li><span class="constant">echo %1</span> : affiche le chemin du fichier.</li><li><span class="constant">| clip</span> : envoie ce texte dans le presse-papiers (<span class="constant">clip</span> est fourni avec Windows).</li><li><span class="constant">cmd.exe /c</span> : exécute la commande puis ferme la fenêtre.</li><li><span class="constant">imageres.dll,5302</span> : l'icône numéro 5302 de la bibliothèque système <span class="constant">imageres.dll</span>.</li></ul><p class="mt-4 rounded-lg bg-slate-50 p-3 text-sm leading-6">La clé <span class="constant">*</span> ne s'applique qu'aux <strong>fichiers</strong>. Pour avoir l'entrée aussi sur les <strong>dossiers</strong>, ajoute le même bloc sous <span class="constant">HKEY_CLASSES_ROOT\Directory\shell</span>.</p><div class="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-6 text-amber-900"><strong>Limites de cette commande :</strong> <span class="constant">echo</span> ajoute un espace et un retour à la ligne à la fin du texte copié, et un nom de fichier qui contient <span class="constant">&amp;</span> ou <span class="constant">^</span> fait échouer la commande, car <span class="constant">%1</span> n'est pas entre guillemets. Pour la plupart des fichiers, ça ne gêne pas.</div></article><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Ajouter</h3><div class="mt-4 code"><pre>Windows Registry Editor Version 5.00
+
+<span class="kw">[HKEY_CLASSES_ROOT\*\shell\Copier le chemin complet]</span>
+@=<span class="str">"Copier le chemin complet"</span>
+<span class="str">"Icon"</span>=<span class="str">"imageres.dll,5302"</span>
+
+<span class="kw">[HKEY_CLASSES_ROOT\*\shell\Copier le chemin complet\command]</span>
+@=<span class="str">"cmd.exe /c echo %1 | clip"</span></pre></div></article><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Retirer</h3><div class="mt-4 code"><pre>reg delete "HKEY_CLASSES_ROOT\*\shell\Copier le chemin complet" /f</pre></div></article></div></section>
+
+<section id="ajouter"><div class="mb-6"><span class="tag">07 · Ajouter</span><h2 class="mt-4 text-3xl font-black text-ink">Ajouter une commande</h2><p class="mt-3 leading-7">Trois façons de faire, du plus simple au plus manuel. Les trois créent les mêmes clés.</p></div><div class="space-y-5"><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Méthode 1 : fichier .reg (recommandée)</h3><ol class="mt-4 space-y-3 text-sm leading-6"><li>Copie le bloc <span class="constant">.reg</span> de la commande (ou le fichier complet, section 11) dans le Bloc-notes.</li><li>Enregistre-le avec l'extension <span class="constant">.reg</span> (type <strong>Tous les fichiers</strong>).</li><li>Double-clique dessus et confirme. L'entrée apparaît aussitôt dans le menu.</li></ol><p class="mt-4 rounded-lg bg-slate-50 p-3 text-sm leading-6">Les fichiers de cette page ne contiennent aucun accent, pour éviter les problèmes d'encodage.</p></article><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Méthode 2 : ligne de commande (reg add)</h3><p class="mt-3 text-sm leading-6">À lancer dans une <strong>invite de commandes (cmd) ouverte en administrateur</strong>, pas dans PowerShell. Exemple avec « Afficher l'arborescence » :</p><div class="mt-4 code"><pre>reg add "HKEY_CLASSES_ROOT\Directory\shell\Afficher l'arborescence" /ve /d "Afficher l'arborescence (tree)" /f
+reg add "HKEY_CLASSES_ROOT\Directory\shell\Afficher l'arborescence" /v "Icon" /d "cmd.exe" /f
+reg add "HKEY_CLASSES_ROOT\Directory\shell\Afficher l'arborescence\command" /ve /d "cmd.exe /k cd /d \"%V\" &amp;&amp; tree /a /f" /f</pre></div><ul class="mt-4 space-y-3 text-sm leading-6"><li><span class="constant">/ve</span> : cible la valeur <strong>(Par défaut)</strong> de la clé. <span class="constant">/v "Icon"</span> : cible une valeur nommée.</li><li><span class="constant">/d</span> : le contenu de la valeur. <span class="constant">/f</span> : écrase sans demander confirmation.</li><li>Les guillemets à l'intérieur de la commande sont protégés par un backslash : <span class="constant">\"</span>.</li></ul></article><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Méthode 3 : à la main avec regedit</h3><ol class="mt-4 space-y-3 text-sm leading-6"><li><span class="constant">Win + R</span>, tape <span class="constant">regedit</span>, Entrée.</li><li>Va dans <span class="constant">HKEY_CLASSES_ROOT\Directory\shell</span>.</li><li>Clic droit sur <span class="constant">shell</span> &gt; <strong>Nouveau</strong> &gt; <strong>Clé</strong>, nomme-la, puis double-clique sur <strong>(Par défaut)</strong> pour saisir le texte du menu.</li><li>Clic droit sur ta clé &gt; <strong>Nouveau</strong> &gt; <strong>Clé</strong> nommée exactement <span class="constant">command</span>, puis saisis la commande dans <strong>(Par défaut)</strong>.</li></ol></article><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Modèle à copier pour une nouvelle commande</h3><div class="mt-4 code"><pre>Windows Registry Editor Version 5.00
+
+<span class="kw">[HKEY_CLASSES_ROOT\Directory\shell\NomInterne]</span>
+@=<span class="str">"Texte affiche dans le menu"</span>
+<span class="str">"Icon"</span>=<span class="str">"programme.exe"</span>
+
+<span class="kw">[HKEY_CLASSES_ROOT\Directory\shell\NomInterne\command]</span>
+@=<span class="str">"\"C:\\chemin\\programme.exe\" \"%1\""</span></pre></div><p class="mt-3 text-sm leading-6">Remplace <span class="constant">NomInterne</span>, le texte, l'icône et le chemin du programme. Pour qu'elle apparaisse aussi dans le vide d'un dossier, recopie le bloc sous <span class="constant">Directory\Background\shell</span> avec <span class="constant">%V</span> à la place de <span class="constant">%1</span>.</p><p class="mt-4 rounded-lg bg-slate-50 p-3 text-sm leading-6">Choisis un nom interne <strong>sans espace ni apostrophe</strong> (par exemple <span class="constant">OpenVSCode</span>). Ceux de <span class="constant">Afficher l'arborescence</span> et <span class="constant">Ouvrir dans VS Code</span> fonctionnent, mais obligent à mettre des guillemets partout dans les commandes.</p></article></div></section>
+
+<section id="retirer"><div class="mb-6"><span class="tag">08 · Retirer</span><h2 class="mt-4 text-3xl font-black text-ink">Retirer une commande</h2><p class="mt-3 leading-7">Retirer une entrée revient à supprimer sa clé : la sous-clé <span class="constant">command</span> part avec.</p></div><div class="space-y-5"><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Méthode 1 : regedit</h3><ol class="mt-4 space-y-3 text-sm leading-6"><li><span class="constant">Win + R</span>, tape <span class="constant">regedit</span>, Entrée.</li><li>Va dans la clé de l'entrée (par exemple <span class="constant">HKEY_CLASSES_ROOT\Directory\shell\AndroidStudio</span>).</li><li>Clic droit sur la clé &gt; <strong>Supprimer</strong>. Ne supprime <strong>jamais</strong> <span class="constant">shell</span> elle-même.</li></ol></article><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Méthode 2 : reg delete</h3><p class="mt-3 text-sm leading-6">Dans un cmd ouvert en administrateur :</p><div class="mt-4 code"><pre>reg delete "HKEY_CLASSES_ROOT\Directory\shell\Afficher l'arborescence" /f
+reg delete "HKEY_CLASSES_ROOT\Directory\shell\AndroidStudio" /f
+reg delete "HKEY_CLASSES_ROOT\Directory\shell\Ouvrir dans VS Code" /f
+reg delete "HKEY_CLASSES_ROOT\Directory\Background\shell\Ouvrir dans VS Code" /f
+reg delete "HKEY_CLASSES_ROOT\*\shell\Copier le chemin complet" /f</pre></div><p class="mt-3 text-sm leading-6"><span class="constant">/f</span> supprime sans confirmation.</p></article><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Méthode 3 : fichier .reg</h3><div class="mt-4 code"><pre>Windows Registry Editor Version 5.00
+
+<span class="kw">[-HKEY_CLASSES_ROOT\Directory\shell\Afficher l'arborescence]</span>
+<span class="kw">[-HKEY_CLASSES_ROOT\Directory\shell\AndroidStudio]</span>
+<span class="kw">[-HKEY_CLASSES_ROOT\Directory\shell\Ouvrir dans VS Code]</span>
+<span class="kw">[-HKEY_CLASSES_ROOT\Directory\Background\shell\Ouvrir dans VS Code]</span>
+<span class="kw">[-HKEY_CLASSES_ROOT\*\shell\Copier le chemin complet]</span></pre></div><p class="mt-3 text-sm leading-6">Le <span class="constant">-</span> devant le chemin signifie « supprime cette clé ». Double-clique sur le fichier : les cinq clés disparaissent d'un coup. Le fichier complet est en section 11.</p></article><div class="grid gap-5 md:grid-cols-2"><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Sauvegarder avant de supprimer</h3><div class="mt-4 code"><pre>reg export "HKEY_CLASSES_ROOT\Directory\shell\Ouvrir dans VS Code" "%USERPROFILE%\Desktop\vscode-sauvegarde.reg"</pre></div><p class="mt-3 text-sm leading-6">Crée un fichier <span class="constant">.reg</span> que tu pourras double-cliquer pour tout remettre.</p></article><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Désactiver sans supprimer</h3><p class="mt-3 text-sm leading-6">Ajoute à la clé de l'entrée une valeur texte <strong>vide</strong> nommée <span class="constant">LegacyDisable</span> :</p><div class="mt-4 code"><pre><span class="kw">[HKEY_CLASSES_ROOT\Directory\shell\Ouvrir dans VS Code]</span>
+<span class="str">"LegacyDisable"</span>=<span class="str">""</span></pre></div><p class="mt-3 text-sm leading-6">L'entrée disparaît du menu mais reste dans le registre. C'est ce que Windows utilise lui-même pour l'entrée <span class="constant">find</span>, visible dans ton relevé. Supprime la valeur pour la réactiver.</p></article></div></div></section>
+
+<section id="perso"><div class="mb-6"><span class="tag">09 · Personnaliser</span><h2 class="mt-4 text-3xl font-black text-ink">Personnaliser une commande</h2><p class="mt-3 leading-7">Chaque réglage est une valeur dans la clé de l'entrée, ou un changement dans sa commande.</p></div><div class="space-y-5"><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Réglages courants</h3><div class="mt-4 overflow-x-auto rounded-xl border border-slate-200"><table class="min-w-full text-left text-sm"><thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500"><tr><th class="px-4 py-3">Je veux…</th><th class="px-4 py-3">Je fais…</th></tr></thead><tbody class="divide-y divide-slate-100"><tr><td class="px-4 py-3">Changer le <strong>texte</strong> du menu</td><td class="px-4 py-3">Modifier la valeur <strong>(Par défaut)</strong> de la clé de l'entrée</td></tr><tr><td class="px-4 py-3">Changer l'<strong>icône</strong></td><td class="px-4 py-3">Modifier la valeur <span class="constant">Icon</span> : un <span class="constant">.exe</span>, ou <span class="constant">fichier.dll,numéro</span> comme <span class="constant">imageres.dll,5302</span></td></tr><tr><td class="px-4 py-3">Mettre l'entrée <strong>en haut</strong> ou <strong>en bas</strong></td><td class="px-4 py-3">Ajouter la valeur texte <span class="constant">Position</span> = <span class="constant">Top</span> ou <span class="constant">Bottom</span></td></tr><tr><td class="px-4 py-3">La voir <strong>seulement avec Maj + clic droit</strong></td><td class="px-4 py-3">Ajouter la valeur texte vide <span class="constant">Extended</span> (c'est le cas de <span class="constant">cmd</span>, <span class="constant">Powershell</span> et <span class="constant">WSL</span> dans ton relevé)</td></tr><tr><td class="px-4 py-3"><strong>Fermer</strong> la fenêtre noire après la commande</td><td class="px-4 py-3">Remplacer <span class="constant">cmd.exe /k</span> par <span class="constant">cmd.exe /c</span></td></tr><tr><td class="px-4 py-3"><strong>Garder</strong> la fenêtre ouverte</td><td class="px-4 py-3">Remplacer <span class="constant">cmd.exe /c</span> par <span class="constant">cmd.exe /k</span></td></tr><tr><td class="px-4 py-3">L'avoir <strong>aussi dans le vide</strong> d'un dossier</td><td class="px-4 py-3">Recopier la clé sous <span class="constant">Directory\Background\shell</span> et remplacer <span class="constant">%1</span> par <span class="constant">%V</span></td></tr><tr><td class="px-4 py-3">L'avoir <strong>sur les dossiers ET les fichiers</strong></td><td class="px-4 py-3">Créer la clé sous <span class="constant">AllFilesystemObjects\shell</span></td></tr><tr><td class="px-4 py-3">La limiter à <strong>un type de fichier</strong></td><td class="px-4 py-3">Créer la clé sous <span class="constant">SystemFileAssociations\.extension\shell</span> (par exemple <span class="constant">.php</span>)</td></tr><tr><td class="px-4 py-3">La réserver à <strong>mon compte</strong></td><td class="px-4 py-3">Remplacer <span class="constant">HKEY_CLASSES_ROOT</span> par <span class="constant">HKEY_CURRENT_USER\Software\Classes</span></td></tr><tr><td class="px-4 py-3">Changer le <strong>programme</strong> lancé</td><td class="px-4 py-3">Modifier le chemin dans la valeur <strong>(Par défaut)</strong> de la sous-clé <span class="constant">command</span></td></tr></tbody></table></div></article><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Exemple : VS Code en haut du menu, visible seulement avec Maj</h3><div class="mt-4 code"><pre>Windows Registry Editor Version 5.00
+
+<span class="kw">[HKEY_CLASSES_ROOT\Directory\shell\Ouvrir dans VS Code]</span>
+<span class="str">"Position"</span>=<span class="str">"Top"</span>
+<span class="str">"Extended"</span>=<span class="str">""</span></pre></div><p class="mt-3 text-sm leading-6">Importer ce fichier <strong>ajoute</strong> les deux valeurs à la clé existante, sans toucher au reste. Pour annuler, supprime ces deux valeurs dans regedit.</p></article><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Exemple : modifier une commande avec reg add</h3><p class="mt-3 text-sm leading-6">Fermer la fenêtre noire de « Ouvrir dans VS Code » sur un dossier :</p><div class="mt-4 code"><pre>reg add "HKEY_CLASSES_ROOT\Directory\shell\Ouvrir dans VS Code\command" /ve /d "cmd.exe /c cd /d \"%1\" &amp;&amp; code ." /f</pre></div></article></div></section>
+
+<section id="autres"><div class="mb-6"><span class="tag">10 · Le reste du relevé</span><h2 class="mt-4 text-3xl font-black text-ink">Les autres entrées de ton menu</h2><p class="mt-3 leading-7">Ton relevé contient d'autres clés que tu n'as pas créées. D'après les chemins des programmes, elles viennent des installeurs ou de Windows lui-même.</p></div><article class="c-card p-6"><div class="mt-4 overflow-x-auto rounded-xl border border-slate-200"><table class="min-w-full text-left text-sm"><thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500"><tr><th class="px-4 py-3">Entrée visible</th><th class="px-4 py-3">Clé</th><th class="px-4 py-3">Origine probable</th></tr></thead><tbody class="divide-y divide-slate-100"><tr><td class="px-4 py-3">Open Git GUI here / Open Git Bash here</td><td class="px-4 py-3"><span class="constant">git_gui</span>, <span class="constant">git_shell</span></td><td class="px-4 py-3">Installeur de Git (<span class="constant">C:\Program Files\Git</span>)</td></tr><tr><td class="px-4 py-3">Open Folder as IntelliJ IDEA Project / Edit with IntelliJ IDEA</td><td class="px-4 py-3"><span class="constant">IntelliJ IDEA</span>, <span class="constant">Open with IntelliJ IDEA</span></td><td class="px-4 py-3">Installeur d'IntelliJ IDEA</td></tr><tr><td class="px-4 py-3">Ouvrir avec Visual Studio</td><td class="px-4 py-3"><span class="constant">AnyCode</span></td><td class="px-4 py-3">Visual Studio (<span class="constant">VSLauncher.exe</span>)</td></tr><tr><td class="px-4 py-3">Invite de commandes / PowerShell / WSL</td><td class="px-4 py-3"><span class="constant">cmd</span>, <span class="constant">Powershell</span>, <span class="constant">WSL</span></td><td class="px-4 py-3">Windows, visibles avec Maj + clic droit</td></tr><tr><td class="px-4 py-3">Rechercher</td><td class="px-4 py-3"><span class="constant">find</span></td><td class="px-4 py-3">Windows</td></tr><tr><td class="px-4 py-3">Chiffrement (EFS)</td><td class="px-4 py-3"><span class="constant">UpdateEncryptionSettings</span>, <span class="constant">UpdateEncryptionSettingsWork</span></td><td class="px-4 py-3">Windows</td></tr></tbody></table></div><p class="mt-4 rounded-lg bg-slate-50 p-3 text-sm leading-6">Pour retirer une entrée d'un programme, passe plutôt par ce programme (option de l'installeur, réinstallation). Si tu les supprimes dans le registre, elles reviendront à la prochaine mise à jour.</p></article></section>
+
+<section id="complets"><div class="mb-6"><span class="tag">11 · Les fichiers complets</span><h2 class="mt-4 text-3xl font-black text-ink">Les fichiers .reg complets</h2><p class="mt-3 leading-7">Un fichier pour tout (ré)installer, un fichier pour tout retirer. Enregistre-les avec l'extension <span class="constant">.reg</span> et double-clique dessus.</p></div><div class="space-y-5"><details class="c-card p-6"><summary>Ajouter les quatre commandes (cinq clés)</summary><div class="mt-4"><button type="button" class="copy-btn" data-target="reg-ajout" onclick="copyCode(this)">Copier le code</button></div><div class="mt-4 code"><pre id="reg-ajout">Windows Registry Editor Version 5.00
+
+<span class="cm">; ===== 1. Afficher l'arborescence (clic sur un dossier) =====</span>
+<span class="kw">[HKEY_CLASSES_ROOT\Directory\shell\Afficher l'arborescence]</span>
+@=<span class="str">"Afficher l'arborescence (tree)"</span>
+<span class="str">"Icon"</span>=<span class="str">"cmd.exe"</span>
+
+<span class="kw">[HKEY_CLASSES_ROOT\Directory\shell\Afficher l'arborescence\command]</span>
+@=<span class="str">"cmd.exe /k cd /d \"%V\" &amp;&amp; tree /a /f"</span>
+
+<span class="cm">; ===== 2. Ouvrir avec Android Studio (clic sur un dossier) =====</span>
+<span class="cm">; ATTENTION : la commande vise le dossier "Android Studio1", l'icone vise "Android Studio".</span>
+<span class="cm">; Verifie dans C:\Program Files\Android lequel existe, puis corrige.</span>
+<span class="kw">[HKEY_CLASSES_ROOT\Directory\shell\AndroidStudio]</span>
+@=<span class="str">"Ouvrir avec Android Studio"</span>
+<span class="str">"Icon"</span>=<span class="str">"C:\\Program Files\\Android\\Android Studio\\bin\\studio64.exe"</span>
+
+<span class="kw">[HKEY_CLASSES_ROOT\Directory\shell\AndroidStudio\command]</span>
+@=<span class="str">"\"C:\\Program Files\\Android\\Android Studio1\\bin\\studio64.exe\" \"%1\""</span>
+
+<span class="cm">; ===== 3. Ouvrir dans VS Code (dossier + vide d'un dossier) =====</span>
+<span class="cm">; Clic droit SUR un dossier</span>
+<span class="kw">[HKEY_CLASSES_ROOT\Directory\shell\Ouvrir dans VS Code]</span>
+@=<span class="str">"Ouvrir dans VS Code"</span>
+<span class="str">"Icon"</span>=<span class="str">"code.exe"</span>
+
+<span class="kw">[HKEY_CLASSES_ROOT\Directory\shell\Ouvrir dans VS Code\command]</span>
+@=<span class="str">"cmd.exe /k cd /d \"%1\" &amp;&amp; code ."</span>
+
+<span class="cm">; Clic droit DANS LE VIDE d'un dossier</span>
+<span class="kw">[HKEY_CLASSES_ROOT\Directory\Background\shell\Ouvrir dans VS Code]</span>
+@=<span class="str">"Ouvrir dans VS Code"</span>
+<span class="str">"Icon"</span>=<span class="str">"code.exe"</span>
+
+<span class="kw">[HKEY_CLASSES_ROOT\Directory\Background\shell\Ouvrir dans VS Code\command]</span>
+@=<span class="str">"cmd.exe /k code ."</span>
+
+<span class="cm">; ===== 4. Copier le chemin complet (clic sur un fichier) =====</span>
+<span class="kw">[HKEY_CLASSES_ROOT\*\shell\Copier le chemin complet]</span>
+@=<span class="str">"Copier le chemin complet"</span>
+<span class="str">"Icon"</span>=<span class="str">"imageres.dll,5302"</span>
+
+<span class="kw">[HKEY_CLASSES_ROOT\*\shell\Copier le chemin complet\command]</span>
+@=<span class="str">"cmd.exe /c echo %1 | clip"</span></pre></div></details><details class="c-card p-6"><summary>Retirer les quatre commandes (cinq clés)</summary><div class="mt-4"><button type="button" class="copy-btn" data-target="reg-suppr" onclick="copyCode(this)">Copier le code</button></div><div class="mt-4 code"><pre id="reg-suppr">Windows Registry Editor Version 5.00
+
+<span class="kw">[-HKEY_CLASSES_ROOT\Directory\shell\Afficher l'arborescence]</span>
+<span class="kw">[-HKEY_CLASSES_ROOT\Directory\shell\AndroidStudio]</span>
+<span class="kw">[-HKEY_CLASSES_ROOT\Directory\shell\Ouvrir dans VS Code]</span>
+<span class="kw">[-HKEY_CLASSES_ROOT\Directory\Background\shell\Ouvrir dans VS Code]</span>
+<span class="kw">[-HKEY_CLASSES_ROOT\*\shell\Copier le chemin complet]</span></pre></div></details></div></section>
+
+        <section class="rounded-3xl bg-ink p-8 text-white md:p-12">
+          <span class="text-sm font-bold text-cyanx">À retenir</span>
+          <h2 class="mt-3 text-3xl font-black">Une clé, un texte, une commande.</h2>
+          <p class="mt-4 max-w-3xl leading-7 text-slate-300">
+            Ajouter, retirer ou modifier une entrée du clic droit revient toujours à créer, supprimer ou changer une
+            clé dans <strong>shell</strong> et sa sous-clé <strong>command</strong>. Garde les deux fichiers
+            <code>.reg</code> de la section 11 sous la main : l'un remet tout, l'autre retire tout.
+          </p>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white">
+    <div class="mx-auto max-w-7xl px-5 py-10 text-sm text-slate-500">
+      <strong class="text-ink">Mes commandes clic droit</strong> · Référence des entrées ajoutées au menu contextuel de Windows.
+    </div>
+  </footer>
+
+  <script>
+    function applyTheme(dark) {
+      document.body.classList.toggle('dark', dark);
+      const button = document.querySelector('button[onclick="toggleTheme()"]');
+      if (button) {
+        button.textContent = dark ? 'Mode jour' : 'Mode nuit';
+      }
+      localStorage.setItem('mescmd-theme', dark ? 'dark' : 'light');
+    }
+
+    function toggleTheme() {
+      applyTheme(!document.body.classList.contains('dark'));
+    }
+
+    const savedTheme = localStorage.getItem('mescmd-theme');
+    if (savedTheme === 'dark') {
+      applyTheme(true);
+    }
+
+    // Met en évidence automatiquement la section actuellement consultée
+    const sidebarLinks = document.querySelectorAll('.sidebar-link');
+    const sections = Array.from(sidebarLinks)
+      .map(link => document.querySelector(link.getAttribute('href')))
+      .filter(Boolean);
+
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries
+        .filter(entry => entry.isIntersecting)
+        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+
+      if (visible.length) {
+        sidebarLinks.forEach(link => link.classList.remove('active'));
+        const activeLink = document.querySelector('.sidebar-link[href="#' + visible[0].target.id + '"]');
+        if (activeLink) activeLink.classList.add('active');
+      }
+    }, {
+      rootMargin: '-25% 0px -65% 0px',
+      threshold: 0
+    });
+
+    sections.forEach(section => observer.observe(section));
+    function copyCode(btn) {
+      var text = document.getElementById(btn.dataset.target).textContent;
+      function ok() {
+        var old = btn.textContent;
+        btn.textContent = 'Copié !';
+        setTimeout(function () { btn.textContent = old; }, 1500);
+      }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(ok);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); ok(); } catch (e) { }
+        document.body.removeChild(ta);
+      }
+    }
+  </script>
+
+</body>
+
+</html>
