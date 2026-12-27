@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="Utiliser John the Ripper pour auditer tes propres mots de passe : extraire le hash d'une base KeePass avec keepass2john, lancer une wordlist, interpreter le resultat.">
+  <title>John the Ripper | Auditer la solidité de tes mots de passe</title>
+
+  <style>
+
+/* CSS autonome : remplacement de Tailwind CSS */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.5;
+  color: #52606d;
+  background:
+    radial-gradient(circle at 15% 0%, rgba(6,182,212,.10), transparent 30rem),
+    radial-gradient(circle at 85% 10%, rgba(0,212,255,.08), transparent 25rem),
+    #f6f9fc;
+}
+a { color: inherit; text-decoration: inherit; }
+button, input, textarea, select { font: inherit; }
+button { margin: 0; }
+h1,h2,h3,p,ul,ol { margin-top: 0; }
+ul, ol { padding-left: 1.5rem; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+
+.mx-auto { margin-left:auto; margin-right:auto; }
+.max-w-7xl { max-width:80rem; }
+.max-w-4xl { max-width:56rem; }
+.max-w-3xl { max-width:48rem; }
+.min-w-0 { min-width:0; }
+.min-w-full { min-width:100%; }
+
+.flex { display:flex; }
+.inline-flex { display:inline-flex; }
+.grid { display:grid; }
+.hidden { display:none; }
+.block { display:block; }
+.items-center { align-items:center; }
+.items-start { align-items:flex-start; }
+.justify-between { justify-content:space-between; }
+.justify-center { justify-content:center; }
+.flex-wrap { flex-wrap:wrap; }
+.flex-col { flex-direction:column; }
+.gap-2 { gap:.5rem; }
+.gap-3 { gap:.75rem; }
+.gap-4 { gap:1rem; }
+.gap-5 { gap:1.25rem; }
+.gap-6 { gap:1.5rem; }
+.gap-10 { gap:2.5rem; }
+
+.grid-cols-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.grid-cols-3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+
+.space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top:.75rem; }
+.space-y-5 > :not([hidden]) ~ :not([hidden]) { margin-top:1.25rem; }
+.space-y-14 > :not([hidden]) ~ :not([hidden]) { margin-top:3.5rem; }
+
+.mt-2 { margin-top:.5rem; }
+.mt-3 { margin-top:.75rem; }
+.mt-4 { margin-top:1rem; }
+.mt-5 { margin-top:1.25rem; }
+.mt-7 { margin-top:1.75rem; }
+.mt-9 { margin-top:2.25rem; }
+.mb-3 { margin-bottom:.75rem; }
+.mb-6 { margin-bottom:1.5rem; }
+
+.p-3 { padding:.75rem; }
+.p-4 { padding:1rem; }
+.p-5 { padding:1.25rem; }
+.p-6 { padding:1.5rem; }
+.p-8 { padding:2rem; }
+.px-2 { padding-left:.5rem; padding-right:.5rem; }
+.px-3 { padding-left:.75rem; padding-right:.75rem; }
+.px-4 { padding-left:1rem; padding-right:1rem; }
+.px-5 { padding-left:1.25rem; padding-right:1.25rem; }
+.px-6 { padding-left:1.5rem; padding-right:1.5rem; }
+.py-2 { padding-top:.5rem; padding-bottom:.5rem; }
+.py-3 { padding-top:.75rem; padding-bottom:.75rem; }
+.py-4 { padding-top:1rem; padding-bottom:1rem; }
+.py-10 { padding-top:2.5rem; padding-bottom:2.5rem; }
+.py-12 { padding-top:3rem; padding-bottom:3rem; }
+.py-20 { padding-top:5rem; padding-bottom:5rem; }
+
+.w-9 { width:2.25rem; }
+.h-9 { height:2.25rem; }
+
+.text-left { text-align:left; }
+.text-center { text-align:center; }
+.text-white { color:#fff; }
+.text-ink { color:#0a2540; }
+.text-slate-300 { color:#cbd5e1; }
+.text-slate-400 { color:#94a3b8; }
+.text-slate-500 { color:#64748b; }
+.text-slate-700 { color:#52606d; }
+.text-cyan-700 { color:#0e7490; }
+.text-red-800 { color:#991b1b; }
+.text-amber-900 { color:#78350f; }
+.text-cyanx { color:#00d4ff; }
+.text-cyan { color:#06b6d4; }
+
+.text-xs { font-size:.75rem; line-height:1rem; }
+.text-sm { font-size:.875rem; line-height:1.25rem; }
+.text-lg { font-size:1.125rem; line-height:1.75rem; }
+.text-xl { font-size:1.25rem; line-height:1.75rem; }
+.text-3xl { font-size:1.875rem; line-height:2.25rem; }
+.text-5xl { font-size:3rem; line-height:1; }
+
+.font-bold { font-weight:700; }
+.font-semibold { font-weight:600; }
+.font-black { font-weight:900; }
+.uppercase { text-transform:uppercase; }
+.tracking-tight { letter-spacing:-.025em; }
+.tracking-wider { letter-spacing:.05em; }
+.tracking-widest { letter-spacing:.1em; }
+.leading-6 { line-height:1.5rem; }
+.leading-7 { line-height:1.75rem; }
+.leading-8 { line-height:2rem; }
+
+.rounded-lg { border-radius:.5rem; }
+.rounded-xl { border-radius:.75rem; }
+.rounded-2xl { border-radius:1rem; }
+.rounded-3xl { border-radius:1.5rem; }
+.rounded-full { border-radius:9999px; }
+
+.border { border-width:1px; border-style:solid; }
+.border-b { border-bottom-width:1px; border-bottom-style:solid; }
+.border-t { border-top-width:1px; border-top-style:solid; }
+.border-slate-200 { border-color:#e2e8f0; }
+.border-slate-200\/70 { border-color:rgba(226,232,240,.7); }
+.border-cyan-100 { border-color:#cffafe; }
+.border-amber-200 { border-color:#fde68a; }
+.bg-white { background-color:#fff; }
+.bg-white\/85 { background-color:rgba(255,255,255,.85); }
+.bg-cyan-50 { background-color:#ecfeff; }
+.bg-slate-50 { background-color:#f8fafc; }
+.bg-red-50 { background-color:#fef2f2; }
+.bg-amber-50 { background-color:#fffbeb; }
+.bg-ink { background-color:#0a2540; }
+.bg-cyan { background-color:#06b6d4; }
+
+.shadow-sm { box-shadow:0 1px 2px 0 rgba(0,0,0,.05); }
+.shadow-glow { box-shadow:0 20px 60px rgba(6,182,212,.20); }
+.overflow-hidden { overflow:hidden; }
+.overflow-x-auto { overflow-x:auto; }
+.sticky { position:sticky; }
+.top-24 { top:6rem; }
+.top-0 { top:0; }
+.z-50 { z-index:50; }
+.backdrop-blur-xl { backdrop-filter:blur(24px); }
+.backdrop-blur-xl { -webkit-backdrop-filter:blur(24px); }
+
+.place-items-center { place-items:center; }
+.opacity-90:hover { opacity:.9; }
+.hover\:text-cyan:hover { color:#06b6d4; }
+.hover\:border-cyan:hover { border-color:#06b6d4; }
+
+.divide-y > :not([hidden]) ~ :not([hidden]) { border-top-width:1px; border-top-style:solid; }
+.divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color:#f1f5f9; }
+
+header.sticky { position:sticky; }
+table { border-collapse:collapse; }
+
+.grid-bg {
+  background-image:
+    linear-gradient(rgba(6,182,212,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(6,182,212,.045) 1px, transparent 1px);
+  background-size:36px 36px;
+}
+.glass {
+  background:rgba(255,255,255,.78);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  border:1px solid rgba(6,182,212,.10);
+}
+.c-card {
+  border:1px solid #e6ebf1;
+  background:#fff;
+  border-radius:20px;
+  overflow:hidden;
+  box-shadow:0 8px 30px rgba(50,50,93,.06);
+  transition:transform .2s ease, box-shadow .2s ease;
+}
+.c-card:hover {
+  transform:translateY(-2px);
+  box-shadow:0 16px 45px rgba(50,50,93,.10);
+}
+.code {
+  background:#0a2540;
+  color:#cffafe;
+  border-radius:14px;
+  padding:1rem;
+  font-size:.84rem;
+  line-height:1.65;
+  overflow-x:auto;
+}
+.constant {
+  font-family: 'Courier New', Courier, monospace;
+  background: #ecfeff;
+  color: #0e7490;
+  border-radius: 8px;
+  padding: .15rem .45rem;
+  font-size: .88rem;
+  font-weight: 700;
+}
+.tag {
+  display:inline-flex;
+  align-items:center;
+  gap:.35rem;
+  padding:.28rem .65rem;
+  border-radius:999px;
+  font-size:.72rem;
+  font-weight:700;
+  background:#ecfeff;
+  color:#0e7490;
+}
+.sidebar-link {
+  display:block;
+  padding:.55rem .7rem;
+  border-radius:.6rem;
+  color:#52606d;
+  font-size:.9rem;
+}
+.sidebar-link:hover { background:#ecfeff; color:#0e7490; }
+.sidebar-link.active { background:#ecfeff; color:#0e7490; font-weight:700; }
+.step-num {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:2.25rem;
+  height:2.25rem;
+  min-width:2.25rem;
+  border-radius:9999px;
+  background:#06b6d4;
+  color:#fff;
+  font-weight:900;
+  font-size:.95rem;
+}
+.flow {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:.6rem;
+}
+.flow-box {
+  padding:.55rem .9rem;
+  border-radius:.75rem;
+  background:#ecfeff;
+  color:#0e7490;
+  font-weight:700;
+  font-size:.85rem;
+  border:1px solid #cffafe;
+}
+.flow-arrow { color:#06b6d4; font-weight:900; }
+
+body.dark {
+  background:
+    radial-gradient(circle at 15% 0%, rgba(6,182,212,.12), transparent 30rem),
+    radial-gradient(circle at 85% 10%, rgba(0,212,255,.08), transparent 25rem),
+    #020617 !important;
+  color:#e2e8f0 !important;
+}
+body.dark .bg-white,
+body.dark .bg-white\/85 { background-color:#0f172a !important; }
+body.dark .bg-cyan-50 { background-color:#083344 !important; }
+body.dark .bg-slate-50 { background-color:#1e293b !important; }
+body.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color:#334155 !important; }
+body.dark .text-slate-400,
+body.dark .text-slate-500 { color:#94a3b8 !important; }
+body.dark .bg-red-50 { background-color:#450a0a !important; }
+body.dark .text-red-800 { color:#fecaca !important; }
+body.dark .bg-amber-50 { background-color:#451a03 !important; }
+body.dark .text-amber-900 { color:#fde68a !important; }
+body.dark .text-ink { color:#f8fafc !important; }
+body.dark .text-slate-700 { color:#cbd5e1 !important; }
+body.dark .text-slate-300 { color:#cbd5e1 !important; }
+body.dark .text-cyan-700 { color:#67e8f9 !important; }
+body.dark .constant { background:#083344 !important; color:#67e8f9 !important; }
+body.dark .flow-box { background:#083344 !important; color:#67e8f9 !important; border-color:#164e63 !important; }
+body.dark .border-slate-200,
+body.dark .border-slate-200\/70 { border-color:#334155 !important; }
+body.dark .border-cyan-100 { border-color:#164e63 !important; }
+body.dark .c-card {
+  background:#0f172a !important;
+  border-color:#334155 !important;
+  box-shadow:0 8px 30px rgba(0,0,0,.25);
+}
+body.dark .sidebar-link { color:#cbd5e1 !important; }
+body.dark .sidebar-link:hover { background:#1e293b !important; color:#a5f3fc !important; }
+body.dark .sidebar-link.active { background:#164e63 !important; color:#a5f3fc !important; }
+body.dark .grid-bg {
+  background-image:
+    linear-gradient(rgba(6,182,212,.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(6,182,212,.08) 1px, transparent 1px);
+}
+body.dark .glass {
+  background:rgba(15,23,42,.82) !important;
+  border-color:rgba(148,163,184,.18) !important;
+}
+body.dark footer {
+  background-color:#020617 !important;
+  border-color:#334155 !important;
+}
+body.dark button { background-color:#0f172a !important; border-color:#475569 !important; color:#e2e8f0 !important; }
+body.dark button:hover { background-color:#1e293b !important; border-color:#22d3ee !important; color:#a5f3fc !important; }
+
+@media (min-width:768px) {
+  .md\:flex { display:flex; }
+  .md\:grid-cols-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .md\:grid-cols-3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .md\:text-xl { font-size:1.25rem; line-height:1.75rem; }
+  .md\:text-7xl { font-size:4.5rem; line-height:1; }
+  .md\:py-28 { padding-top:7rem; padding-bottom:7rem; }
+  .md\:p-12 { padding:3rem; }
+}
+/* À partir de 1080px, le sommaire latéral remplace les liens de la barre de navigation */
+@media (min-width:1080px) {
+  .nav-links { display:none !important; }
+}
+
+@media (min-width:1024px) {
+  .lg\:block { display:block; }
+  .lg\:grid-cols-\[240px_minmax\(0\2c 1fr\)\] {
+    grid-template-columns:240px minmax(0,1fr);
+  }
+}
+
+  
+/* Coloration du code C */
+.code .kw { color:#67e8f9; font-weight:700; }
+.code .str { color:#fde68a; }
+.code .hd { color:#fde68a; }
+.code .cm { color:#93a4b7; font-style:italic; }
+.code .num { color:#fdba74; }
+.code .pp { color:#c4b5fd; }
+details > summary { cursor:pointer; font-weight:900; font-size:1.1rem; color:#0a2540; }
+body.dark details > summary { color:#f8fafc; }
+.copy-btn {
+  padding:.45rem .8rem;
+  border-radius:.6rem;
+  border:1px solid #e2e8f0;
+  background:#fff;
+  font-size:.8rem;
+  font-weight:700;
+  cursor:pointer;
+}
+.copy-btn:hover { border-color:#06b6d4; color:#0e7490; }
+
+.text-red-700 { color:#b91c1c; }
+.text-redx { color:#f87171; }
+.text-red { color:#dc2626; }
+.border-red-100 { border-color:#fee2e2; }
+.bg-red-50 { background-color:#fef2f2; }
+.bg-red { background-color:#dc2626; }
+.hover\:text-red:hover { color:#dc2626; }
+.hover\:border-red:hover { border-color:#dc2626; }
+body.dark .bg-red-50 { background-color:#450a0a !important; }
+body.dark .text-red-700 { color:#fca5a5 !important; }
+body.dark .border-red-100 { border-color:#7f1d1d !important; }
+</style>
+</head>
+
+<body class="text-slate-700">
+
+  <header class="sticky top-0 z-50 border-b border-slate-200/70 bg-white/85 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
+      <a href="#" class="flex items-center gap-3 font-black text-ink">
+        <span class="grid h-9 w-9 place-items-center rounded-xl bg-red text-white shadow-glow">🔓</span>
+        <span>Guide John the Ripper</span>
+      </a>
+      <nav class="nav-links hidden gap-6 text-sm font-semibold md:flex">
+        <a href="#apercu" class="hover:text-red">Vue d'ensemble</a>
+        <a href="#hash" class="hover:text-red">Extraire le hash</a>
+        <a href="#attaque" class="hover:text-red">Lancer l'attaque</a>
+        <a href="#limites" class="hover:text-red">Limites</a>
+      </nav>
+      <button onclick="toggleTheme()"
+        class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold hover:border-red hover:text-red">Mode
+        nuit</button>
+    </div>
+  </header>
+
+  <section class="grid-bg overflow-hidden">
+    <div class="mx-auto max-w-7xl px-5 py-20 md:py-28">
+      <div class="max-w-4xl">
+        <div
+          class="mb-6 inline-flex items-center gap-2 rounded-full border border-red-100 bg-red-50 px-4 py-2 text-sm font-bold text-red-700">
+          Guide pratique · Cybersécurité
+        </div>
+        <h1 class="max-w-4xl text-5xl font-black tracking-tight text-ink md:text-7xl">
+          Auditer tes mots de passe avec <span class="text-red-700">John the Ripper</span>.
+        </h1>
+        <p class="mt-7 max-w-3xl text-lg leading-8 md:text-xl">
+          Extraire le hash d'une base KeePass, le confronter à une liste de mots de passe, et comprendre ce que le
+          résultat veut vraiment dire. Sur ta propre base, c'est un audit légitime.
+        </p>
+        <div class="mt-9 flex flex-wrap gap-3">
+          <a href="#apercu"
+            class="rounded-xl bg-red px-6 py-3 font-bold text-white shadow-glow hover:opacity-90">Commencer</a>
+          <a href="#limites"
+            class="rounded-xl border border-slate-200 bg-white px-6 py-3 font-bold text-ink hover:border-red">Limites
+            et bon sens</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="mx-auto max-w-7xl px-5 py-12">
+    <div class="grid gap-10 lg:grid-cols-[240px_minmax(0,1fr)]">
+
+      <aside class="hidden lg:block">
+        <div class="sticky top-24 glass rounded-2xl p-4 shadow-sm">
+          <p class="mb-3 px-2 text-xs font-black uppercase tracking-widest text-slate-400">Sommaire</p>
+          <a class="sidebar-link" href="#apercu">01. Vue d'ensemble</a>
+          <a class="sidebar-link" href="#outil">02. Récupérer John</a>
+          <a class="sidebar-link" href="#hash">03. Extraire le hash</a>
+          <a class="sidebar-link" href="#attaque">04. Lancer l'attaque</a>
+          <a class="sidebar-link" href="#wordlist">05. Les wordlists</a>
+          <a class="sidebar-link" href="#lire">06. Interpréter le résultat</a>
+          <a class="sidebar-link" href="#verifier">07. Le test témoin</a>
+          <a class="sidebar-link" href="#limites">08. Limites et bon sens</a>
+        </div>
+      </aside>
+
+      <div class="min-w-0 space-y-14">
+
+<section id="apercu"><div class="mb-6"><span class="tag">01 · Vue d'ensemble</span><h2 class="mt-4 text-3xl font-black text-ink">À quoi sert John the Ripper</h2><p class="mt-3 leading-7">John the Ripper (<strong>John</strong>) est un outil d'audit de mots de passe : il prend l'empreinte (le <strong>hash</strong>) d'un fichier protégé et essaie des mots de passe dessus jusqu'à trouver le bon, ou jusqu'à épuiser la liste. Sur ta propre base KeePass, c'est un audit légitime : tu vérifies que ton mot de passe ne tombe pas face à une liste de mots de passe fuités.</p></div><div class="space-y-5"><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Le principe en trois étapes</h3><ol class="mt-4 space-y-3 text-sm leading-6"><li>Extraire le hash du fichier <span class="constant">.kdbx</span> avec un petit outil fourni avec John, <strong>keepass2john</strong>.</li><li>Donner ce hash à John avec une <strong>wordlist</strong> (une liste de mots de passe à essayer, un par ligne).</li><li>John essaie chaque mot de la liste. S'il retombe sur le même hash, il a trouvé ton mot de passe et l'affiche.</li></ol></article><div class="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-6 text-amber-900"><strong>Fais ce test sur une copie de ta base</strong>, jamais sur l'original. Et seulement sur tes propres mots de passe : tester le coffre de quelqu'un d'autre sans son accord n'est pas un audit, c'est une attaque.</div><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Pourquoi c'est lent (et pourquoi c'est voulu)</h3><p class="mt-3 text-sm leading-6">KeePassXC protège ta base avec <strong>Argon2</strong>, une fonction volontairement coûteuse en calcul et en mémoire. Chaque essai de mot de passe demande une vraie quantité de RAM (souvent 64 Mo) et de temps processeur. Résultat : John ne teste que quelques dizaines à quelques milliers de mots par seconde, jamais des milliards. C'est exactement ce qui rend une base KeePass difficile à casser, même avec un bon GPU.</p></article></div></section>
+
+<section id="outil"><div class="mb-6"><span class="tag">02 · Récupérer John</span><h2 class="mt-4 text-3xl font-black text-ink">Prendre la bonne version de John</h2><p class="mt-3 leading-7">Une vieille version de John ne sait pas lire les bases récentes. Prends une version à jour dès le départ.</p></div><div class="space-y-5"><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Où le télécharger</h3><ul class="mt-4 space-y-3 text-sm leading-6"><li>Va sur <span class="constant">github.com/openwall/john-packages/releases/latest</span>.</li><li>Prends l'archive Windows 64 bits (nom du type <span class="constant">winX64_1_JtR.7z</span> ou <span class="constant">.zip</span>).</li><li>C'est une version « rolling », régulièrement mise à jour par Openwall, le projet officiel de John the Ripper.</li></ul><p class="mt-4 rounded-lg bg-slate-50 p-3 text-sm leading-6">Chaque archive est passée à VirusTotal et signée par Openwall. Ton antivirus la classera quand même en « hacktool » : c'est normal pour ce type d'outil, mets le dossier en exclusion le temps du test.</p></article><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Installer</h3><ol class="mt-4 space-y-3 text-sm leading-6"><li>Décompresse l'archive avec 7-Zip, sur ta clé ou dans un dossier dédié.</li><li>À l'intérieur se trouve un dossier <strong>run</strong> : c'est là que tout se passe (les <span class="constant">.exe</span>, et les fichiers que tu ajoutes).</li><li>Mets une <strong>copie</strong> de ta base <span class="constant">.kdbx</span> dans ce dossier <span class="constant">run</span>. Jamais l'originale.</li></ol></article></div></section>
+
+<section id="hash"><div class="mb-6"><span class="tag">03 · Extraire le hash</span><h2 class="mt-4 text-3xl font-black text-ink">Sortir le hash avec keepass2john</h2><p class="mt-3 leading-7">keepass2john.exe lit ton fichier <span class="constant">.kdbx</span> et en extrait l'empreinte à attaquer, sans jamais toucher au mot de passe lui-même.</p></div><div class="space-y-5"><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Ouvrir l'invite au bon endroit</h3><ol class="mt-4 space-y-3 text-sm leading-6"><li>Dans l'explorateur Windows, ouvre le dossier <span class="constant">run</span>.</li><li>Clique dans la barre d'adresse, tape <span class="constant">cmd</span>, puis Entrée. Une invite de commandes s'ouvre déjà placée dans ce dossier.</li><li>Si tu pars d'ailleurs (par exemple <span class="constant">C:\Users\...</span>) et que ton outil est sur une clé USB en <span class="constant">F:</span>, <strong><span class="constant">cd</span> seul ne change pas de disque</strong>. Il faut :</li></ol><div class="mt-4 code"><pre>F:
+cd \USB\JtR\run</pre></div><p class="mt-3 text-sm leading-6">ou en une seule commande :</p><div class="mt-4 code"><pre>cd /d F:\USB\JtR\run</pre></div><p class="mt-4 rounded-lg bg-slate-50 p-3 text-sm leading-6">Vérifie que tu es au bon endroit avec <span class="constant">dir</span> : tu dois voir <span class="constant">keepass2john.exe</span> et ta copie du <span class="constant">.kdbx</span> dans la liste.</p></article><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Lancer l'extraction</h3><div class="mt-4 code"><pre>keepass2john.exe "Mots de passe.kdbx" &gt; hash.txt</pre></div><p class="mt-3 text-sm leading-6">Le <span class="constant">&gt;</span> écrit le résultat dans un fichier <span class="constant">hash.txt</span>, créé dans le dossier courant (donc sur ta clé si tu y es). Vérifie qu'il n'est pas vide :</p><div class="mt-4 code"><pre>type hash.txt</pre></div><p class="mt-3 text-sm leading-6">Tu dois voir une longue ligne du type <span class="constant">Mots de passe:$keepass$*4*80*...</span>. Le <span class="constant">*4*</span> confirme que ta base est au format KDBX 4 avec Argon2 : c'est le vrai test.</p></article><div class="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-6 text-amber-900"><strong>Erreur fréquente avec une ancienne version de John :</strong>
+
+<span class="constant">File version '40000' is currently not supported!</span>
+
+Elle veut dire que ton <span class="constant">keepass2john</span> est trop vieux pour lire les bases KDBX 4 que crée KeePassXC aujourd'hui. La solution n'est pas de modifier ta base, mais de prendre une version récente de John (section 02).</div></div></section>
+
+<section id="attaque"><div class="mb-6"><span class="tag">04 · Lancer l'attaque</span><h2 class="mt-4 text-3xl font-black text-ink">Tester le hash avec une wordlist</h2><p class="mt-3 leading-7">Une fois le hash extrait, John essaie dessus chaque mot d'une liste, jusqu'à trouver une correspondance ou arriver au bout.</p></div><div class="space-y-5"><article class="c-card p-6"><h3 class="text-xl font-black text-ink">La commande de base</h3><div class="mt-4 code"><pre>john hash.txt</pre></div><p class="mt-3 text-sm leading-6">Sans option, John commence par ses propres méthodes rapides (mots du fichier, variantes simples), puis sa petite liste intégrée.</p></article><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Avec une wordlist précise</h3><div class="mt-4 code"><pre>john --wordlist=password.lst hash.txt</pre></div><p class="mt-3 text-sm leading-6">Remplace <span class="constant">password.lst</span> par le nom de ta liste. Avec un format précisé (utile si John hésite sur le type de hash) :</p><div class="mt-4 code"><pre>john --wordlist=password.lst --format=KeePass hash.txt</pre></div></article><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Pendant que ça tourne</h3><ul class="mt-4 space-y-3 text-sm leading-6"><li>Appuie sur une touche de temps en temps pour voir l'avancement (nombre de mots testés, vitesse).</li><li>Sur une base Argon2, compte quelques dizaines de mots par seconde : c'est normal, laisse tourner.</li><li>Tu peux arrêter à tout moment avec <span class="constant">Ctrl + C</span> : rien n'est perdu, John garde sa progression.</li></ul><h4 class="mt-6 text-base font-black text-ink">Lire un résultat trouvé</h4><div class="mt-4 code"><pre>john --show hash.txt</pre></div><p class="mt-3 text-sm leading-6">Si John a trouvé le mot de passe plus tôt dans la session et que tu as fermé la fenêtre, cette commande le raffiche sans refaire le calcul.</p></article></div></section>
+
+<section id="wordlist"><div class="mb-6"><span class="tag">05 · Les wordlists</span><h2 class="mt-4 text-3xl font-black text-ink">D'où viennent les listes de mots</h2><p class="mt-3 leading-7">Une wordlist est une simple liste de mots de passe, un par ligne. John en fournit une petite par défaut ; pour un vrai test, il en faut une plus grande.</p></div><div class="space-y-5"><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Vérifier ce que tu as déjà</h3><div class="mt-4 code"><pre>dir *.lst
+dir *.txt</pre></div><p class="mt-3 text-sm leading-6">John embarque une liste par défaut, souvent nommée <span class="constant">password.lst</span>, dans le dossier <span class="constant">run</span>. Si elle fait plusieurs Mo (parfois plus de 10 Mo), ce n'est déjà plus la petite liste de base : c'est une vraie wordlist, suffisante pour un test sérieux.</p></article><article class="c-card p-6"><h3 class="text-xl font-black text-ink">rockyou.txt, la référence</h3><p class="mt-3 text-sm leading-6"><span class="constant">rockyou.txt</span> est la liste la plus connue : environ 14 millions de mots de passe réels, issus d'une fuite de données. Elle n'est pas fournie avec John. Une source courante :</p><div class="mt-4 code"><pre>github.com/brannondorsey/naive-hashcat/releases/download/data/rockyou.txt</pre></div><p class="mt-3 text-sm leading-6">Place le fichier téléchargé dans le dossier <span class="constant">run</span>, puis :</p><div class="mt-4 code"><pre>john --wordlist=rockyou.txt hash.txt</pre></div></article><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Le test qui compte vraiment pour toi</h3><p class="mt-3 text-sm leading-6">Le plus utile n'est pas de lancer <span class="constant">rockyou.txt</span> sur ta base KeePass (Argon2 la rend lente à balayer en entier). C'est de mettre <strong>tes mots de passe habituels</strong>, ceux que tu réutilises ailleurs, dans un petit fichier texte :</p><div class="mt-4 code"><pre>mesmdp.txt</pre></div><p class="mt-3 text-sm leading-6">Un mot de passe par ligne. Puis :</p><div class="mt-4 code"><pre>john --wordlist=mesmdp.txt hash.txt</pre></div><p class="mt-3 text-sm leading-6">Résultat en quelques secondes : si l'un d'eux tombe, tu sais lequel changer en priorité.</p></article></div></section>
+
+<section id="lire"><div class="mb-6"><span class="tag">06 · Interpréter le résultat</span><h2 class="mt-4 text-3xl font-black text-ink">Que veut dire chaque résultat</h2><p class="mt-3 leading-7">John donne deux issues possibles, et toutes les deux apprennent quelque chose.</p></div><div class="space-y-5"><article class="c-card p-6"><div class="mt-4 overflow-x-auto rounded-xl border border-slate-200"><table class="min-w-full text-left text-sm"><thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500"><tr><th class="px-4 py-3">Résultat</th><th class="px-4 py-3">Ce que ça veut dire</th></tr></thead><tbody class="divide-y divide-slate-100"><tr><td class="px-4 py-3">John <strong>affiche ton mot de passe</strong></td><td class="px-4 py-3">Il était dans la wordlist (ou une variante proche) : change-le, et change-le partout où tu le réutilises.</td></tr><tr><td class="px-4 py-3">John <strong>finit la liste sans rien trouver</strong></td><td class="px-4 py-3">Ton mot de passe n'est pas dans cette liste précise. Bon signe, mais pas une preuve absolue : une autre wordlist pourrait l'avoir.</td></tr><tr><td class="px-4 py-3">Tu <strong>arrêtes avec Ctrl+C</strong> avant la fin</td><td class="px-4 py-3">Test incomplet. Utile pour un aperçu rapide, pas pour conclure « solide ».</td></tr></tbody></table></div></article><div class="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-6 text-amber-900"><strong>Un piège à connaître :</strong> un « rien trouvé » après un test mal préparé (mauvais format de hash, mauvaise liste) ne prouve rien. Avant de conclure que ton mot de passe est solide, vérifie d'abord que la chaîne complète fonctionne (section 07).</div></div></section>
+
+<section id="verifier"><div class="mb-6"><span class="tag">07 · Vérifier que tout marche</span><h2 class="mt-4 text-3xl font-black text-ink">Le test témoin</h2><p class="mt-3 leading-7">Pour être sûr qu'un « rien trouvé » signifie vraiment « mot de passe solide », et pas « John était mal configuré », fais d'abord l'essai sur un cas où tu connais déjà la réponse.</p></div><div class="space-y-5"><article class="c-card p-6"><h3 class="text-xl font-black text-ink">Protocole en quatre étapes</h3><ol class="mt-4 space-y-3 text-sm leading-6"><li>Crée une base KeePass <strong>bidon</strong>, juste pour le test, avec un mot de passe volontairement faible (par exemple <span class="constant">password123</span>).</li><li>Sors son hash avec <span class="constant">keepass2john.exe</span>, comme en section 03.</li><li>Lance John dessus avec une wordlist qui contient ce mot de passe.</li><li>Tu dois le voir tomber en quelques secondes. Si oui, la chaîne complète fonctionne : extraction du hash, puis attaque.</li></ol></article><p class="mt-4 rounded-lg bg-slate-50 p-3 text-sm leading-6">Ensuite seulement, passe à ta vraie base. Un « rien trouvé » aura alors un vrai sens : ton mot de passe tient, au moins face à cette liste.</p></div></section>
+
+<section id="limites"><div class="mb-6"><span class="tag">08 · Limites et bon sens</span><h2 class="mt-4 text-3xl font-black text-ink">Ce que ce test prouve, et ce qu'il ne prouve pas</h2></div><div class="space-y-5"><article class="c-card p-6"><div class="mt-4 overflow-x-auto rounded-xl border border-slate-200"><table class="min-w-full text-left text-sm"><thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500"><tr><th class="px-4 py-3">Point</th><th class="px-4 py-3">Détail</th></tr></thead><tbody class="divide-y divide-slate-100"><tr><td class="px-4 py-3"><strong>GPU vs CPU</strong></td><td class="px-4 py-3">John tourne sur le processeur, pas sur une carte graphique : plus lent que des outils pensés pour le GPU (comme hashcat), mais largement suffisant pour tester des mots de passe habituels.</td></tr><tr><td class="px-4 py-3"><strong>hashcat ne convient pas ici</strong></td><td class="px-4 py-3">Le mode KeePass de hashcat ne gère que l'ancien chiffrement AES, pas Argon2. Pour une base KeePass récente, c'est John qu'il faut.</td></tr><tr><td class="px-4 py-3"><strong>Ne jamais affaiblir la vraie base</strong></td><td class="px-4 py-3">Ne repasse jamais ta base réelle en chiffrement plus ancien ou plus faible pour « faciliter le test ». Argon2 est justement ce qui la protège : garde-le.</td></tr><tr><td class="px-4 py-3"><strong>Un « rien trouvé » n'est pas une garantie absolue</strong></td><td class="px-4 py-3">Ça veut dire : pas dans cette liste précise. Un mot de passe long et sans lien avec un mot courant reste la meilleure protection, liste ou pas.</td></tr><tr><td class="px-4 py-3"><strong>Sur un poste qui n'est pas le tien</strong></td><td class="px-4 py-3">Un antivirus peut mettre John en quarantaine, car ces outils sont classés « hacktool ». Normal, et un signe que la protection marche.</td></tr></tbody></table></div></article></div></section>
+
+        <section class="rounded-3xl bg-ink p-8 text-white md:p-12">
+          <span class="text-sm font-bold text-redx">À retenir</span>
+          <h2 class="mt-3 text-3xl font-black">Extraire, tester, interpréter.</h2>
+          <p class="mt-4 max-w-3xl leading-7 text-slate-300">
+            keepass2john sort le hash, John le confronte à une wordlist, et Argon2 fait exprès de ralentir chaque
+            essai. Un mot trouvé veut dire « à changer » ; une liste épuisée sans résultat veut dire « solide face
+            à cette liste » — jamais « solide pour toujours ».
+          </p>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white">
+    <div class="mx-auto max-w-7xl px-5 py-10 text-sm text-slate-500">
+      <strong class="text-ink">Guide John the Ripper</strong> · Auditer tes propres mots de passe, sur ta propre base.
+    </div>
+  </footer>
+
+  <script>
+    function applyTheme(dark) {
+      document.body.classList.toggle('dark', dark);
+      const button = document.querySelector('button[onclick="toggleTheme()"]');
+      if (button) {
+        button.textContent = dark ? 'Mode jour' : 'Mode nuit';
+      }
+      localStorage.setItem('john-theme', dark ? 'dark' : 'light');
+    }
+
+    function toggleTheme() {
+      applyTheme(!document.body.classList.contains('dark'));
+    }
+
+    const savedTheme = localStorage.getItem('john-theme');
+    if (savedTheme === 'dark') {
+      applyTheme(true);
+    }
+
+    // Met en évidence automatiquement la section actuellement consultée
+    const sidebarLinks = document.querySelectorAll('.sidebar-link');
+    const sections = Array.from(sidebarLinks)
+      .map(link => document.querySelector(link.getAttribute('href')))
+      .filter(Boolean);
+
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries
+        .filter(entry => entry.isIntersecting)
+        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+
+      if (visible.length) {
+        sidebarLinks.forEach(link => link.classList.remove('active'));
+        const activeLink = document.querySelector('.sidebar-link[href="#' + visible[0].target.id + '"]');
+        if (activeLink) activeLink.classList.add('active');
+      }
+    }, {
+      rootMargin: '-25% 0px -65% 0px',
+      threshold: 0
+    });
+
+    sections.forEach(section => observer.observe(section));
+    function copyCode(btn) {
+      var text = document.getElementById(btn.dataset.target).textContent;
+      function ok() {
+        var old = btn.textContent;
+        btn.textContent = 'Copié !';
+        setTimeout(function () { btn.textContent = old; }, 1500);
+      }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(ok);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); ok(); } catch (e) { }
+        document.body.removeChild(ta);
+      }
+    }
+  </script>
+
+</body>
+
+</html>
