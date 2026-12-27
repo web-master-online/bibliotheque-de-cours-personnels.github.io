@@ -206,6 +206,11 @@ h1,h2,h3,p,ul { margin-top: 0; }
 .theme-fuchsia .course-top { background:#c026d3; }
 .theme-fuchsia .open-link { color:#a21caf; }
 
+.theme-red .badge { background:#fef2f2; color:#b91c1c; }
+.theme-red .badge-dot { background:#dc2626; }
+.theme-red .course-top { background:#dc2626; }
+.theme-red .open-link { color:#b91c1c; }
+
 body.dark {
   background:
     radial-gradient(circle at 15% 0%, rgba(99,91,255,.12), transparent 30rem),
@@ -238,6 +243,7 @@ body.dark .theme-rose .badge { background:#4c0519 !important; color:#fda4af !imp
 body.dark .theme-teal .badge { background:#042f2c !important; color:#5eead4 !important; }
 body.dark .theme-cyan .badge { background:#083344 !important; color:#67e8f9 !important; }
 body.dark .theme-fuchsia .badge { background:#3b0a45 !important; color:#f0abfc !important; }
+body.dark .theme-red .badge { background:#450a0a !important; color:#fca5a5 !important; }
 
 @media (min-width:768px) {
   .md\:flex { display:flex; }
@@ -302,7 +308,7 @@ body.dark .theme-fuchsia .badge { background:#3b0a45 !important; color:#f0abfc !
       </a>
 
       <!-- Loi d'Ohm -->
-      <a href="lois_ohm.html" class="course-card theme-green">
+      <a href="loi-ohm.html" class="course-card theme-green">
         <div class="course-top"></div>
         <div class="p-6" style="flex:1; display:flex; flex-direction:column;">
           <span class="badge"><span class="w-2 h-2 badge-dot"></span>Électronique</span>
@@ -319,7 +325,7 @@ body.dark .theme-fuchsia .badge { background:#3b0a45 !important; color:#f0abfc !
       </a>
 
       <!-- GPIO / ESP32 -->
-      <a href="gpio_esp32.html" class="course-card theme-blue">
+      <a href="esp-32.html" class="course-card theme-blue">
         <div class="course-top"></div>
         <div class="p-6" style="flex:1; display:flex; flex-direction:column;">
           <span class="badge"><span class="w-2 h-2 badge-dot"></span>Microcontrôleur</span>
@@ -336,7 +342,7 @@ body.dark .theme-fuchsia .badge { background:#3b0a45 !important; color:#f0abfc !
       </a>
 
       <!-- Énergie cinétique -->
-      <a href="energie_cinetique.html" class="course-card theme-amber">
+      <a href="energie-cinetique.html" class="course-card theme-amber">
         <div class="course-top"></div>
         <div class="p-6" style="flex:1; display:flex; flex-direction:column;">
           <span class="badge"><span class="w-2 h-2 badge-dot"></span>Physique</span>
@@ -353,7 +359,7 @@ body.dark .theme-fuchsia .badge { background:#3b0a45 !important; color:#f0abfc !
       </a>
 
       <!-- XML Android -->
-      <a href="xml_android.html" class="course-card theme-rose">
+      <a href="xml.html" class="course-card theme-rose">
         <div class="course-top"></div>
         <div class="p-6" style="flex:1; display:flex; flex-direction:column;">
           <span class="badge"><span class="w-2 h-2 badge-dot"></span>Développement mobile</span>
@@ -387,7 +393,7 @@ body.dark .theme-fuchsia .badge { background:#3b0a45 !important; color:#f0abfc !
       </a>
 
       <!-- Variables d'environnement -->
-      <a href="variables_environnement.html" class="course-card theme-cyan">
+      <a href="variables-environnement.html" class="course-card theme-cyan">
         <div class="course-top"></div>
         <div class="p-6" style="flex:1; display:flex; flex-direction:column;">
           <span class="badge"><span class="w-2 h-2 badge-dot"></span>Système / Windows</span>
@@ -421,7 +427,7 @@ body.dark .theme-fuchsia .badge { background:#3b0a45 !important; color:#f0abfc !
       </a>
 
       <!-- Langage C -->
-      <a href="langage_c.html" class="course-card theme-teal">
+      <a href="langage-c.html" class="course-card theme-teal">
         <div class="course-top"></div>
         <div class="p-6" style="flex:1; display:flex; flex-direction:column;">
           <span class="badge"><span class="w-2 h-2 badge-dot"></span>Programmation</span>
@@ -438,7 +444,7 @@ body.dark .theme-fuchsia .badge { background:#3b0a45 !important; color:#f0abfc !
       </a>
 
       <!-- Menu clic droit -->
-      <a href="menu_clic_droit.html" class="course-card theme-cyan">
+      <a href="registre-windows.html" class="course-card theme-cyan">
         <div class="course-top"></div>
         <div class="p-6" style="flex:1; display:flex; flex-direction:column;">
           <span class="badge"><span class="w-2 h-2 badge-dot"></span>Système / Windows</span>
@@ -456,7 +462,7 @@ body.dark .theme-fuchsia .badge { background:#3b0a45 !important; color:#f0abfc !
       </a>
 
       <!-- Mes commandes clic droit -->
-      <a href="mes-commandes-clic-droit.html" class="course-card theme-cyan">
+      <a href="mes-commandes-clic_droit.html" class="course-card theme-cyan">
         <div class="course-top"></div>
         <div class="p-6" style="flex:1; display:flex; flex-direction:column;">
           <span class="badge"><span class="w-2 h-2 badge-dot"></span>Système / Windows</span>
@@ -464,6 +470,23 @@ body.dark .theme-fuchsia .badge { background:#3b0a45 !important; color:#f0abfc !
           <p class="mt-2 text-sm leading-7" style="flex:1;">
             Les commandes ajoutées au menu clic droit : clé du registre, commande, comment les ajouter, les retirer
             et les personnaliser, avec les fichiers <code>.reg</code> complets.
+          </p>
+          <span class="mt-5 open-link">
+            Ouvrir le cours
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </span>
+        </div>
+      </a>
+
+      <!-- John the Ripper -->
+      <a href="john-the-ripper.html" class="course-card theme-red">
+        <div class="course-top"></div>
+        <div class="p-6" style="flex:1; display:flex; flex-direction:column;">
+          <span class="badge"><span class="w-2 h-2 badge-dot"></span>Cybersécurité</span>
+          <h2 class="mt-4 text-xl font-black text-ink">John the Ripper</h2>
+          <p class="mt-2 text-sm leading-7" style="flex:1;">
+            Auditer tes propres mots de passe : extraire le hash d'une base KeePass avec
+            <code>keepass2john</code>, lancer une wordlist, et comprendre ce que le résultat veut vraiment dire.
           </p>
           <span class="mt-5 open-link">
             Ouvrir le cours
