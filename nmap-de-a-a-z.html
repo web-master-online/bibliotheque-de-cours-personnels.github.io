@@ -35,6 +35,7 @@ header{color:#fff;background:linear-gradient(#063a42,#0f7a7d);position:relative;
 .set input{display:block;margin-top:4px;height:50px;width:220px;max-width:76vw;border:0;border-radius:14px;background:#fff;color:var(--ink);padding:0 14px;font:600 18px "JetBrains Mono",monospace}
 .os{display:flex;background:#fff;border-radius:14px;padding:4px}.os button{height:42px;min-height:42px;border:0;border-radius:11px;background:none;color:var(--ink);padding:0 14px;font-weight:600}.os button[aria-pressed=true]{background:var(--coral);font-weight:800}
 #go{margin-top:16px;border:0;border-radius:16px;background:var(--sun);color:var(--ink);font-weight:800;font-size:19px;padding:13px 26px}#go:hover{background:#fff}
+#menu{display:inline-flex;align-items:center;margin:16px 0 0 10px;min-height:55px;border:3px solid #fff;border-radius:16px;color:#fff;font-weight:800;font-size:19px;padding:8px 22px;text-decoration:none;vertical-align:top}#menu:hover{background:#fff;color:var(--ink)}@media(max-width:480px){#menu{margin-left:0}}
 #say{margin-top:14px;min-height:4.7em;font-size:16px}
 .bat{align-self:end;position:relative;padding-top:64px}
 .sign{position:absolute;top:0;left:50%;transform:translateX(-50%);background:var(--pink);color:var(--ink);padding:10px 20px;border-radius:12px;font-size:clamp(17px,2.2vw,26px);white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
@@ -96,6 +97,7 @@ footer{background:var(--ink);color:#fff;padding-block:36px;font-size:16px}
 <div class="set"><label for="ip">IP de la cible<input id="ip" value="10.10.10.10" autocomplete="off" spellcheck="false"></label>
 <div class="os" role="group" aria-label="Système"><button id="w" aria-pressed="true">Windows</button><button id="l" aria-pressed="false">Linux</button></div></div>
 <button id="go">Toquer aux portes</button>
+<a id="menu" href="index.html">Revenir au menu</a>
 <p id="say" aria-live="polite"></p></div>
 <div class="bat"><div class="legs"></div><div class="sign" id="sign"></div><div class="wall"><div id="doors"></div></div></div></div>
 </div>
